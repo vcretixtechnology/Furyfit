@@ -1,0 +1,485 @@
+{
+  "memberships": [
+    {
+      "name": "1 MONTH",
+      "details": "+ GST · Flexible, no lock-in",
+      "trial": false,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            3530
+          ],
+          "sale": [
+            2999
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 MONTHS",
+      "details": "+ GST · Build the habit",
+      "trial": false,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            7650
+          ],
+          "sale": [
+            6499
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 MONTHS",
+      "details": "+ GST · Half-year commitment",
+      "trial": false,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            9410
+          ],
+          "sale": [
+            7999
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 MONTHS",
+      "details": "+ GST · Lowest cost per month",
+      "trial": false,
+      "best": true,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            14120
+          ],
+          "sale": [
+            11999
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 DAY",
+      "details": "Trial pass",
+      "trial": true,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            240
+          ],
+          "sale": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 DAYS",
+      "details": "Trial pass",
+      "trial": true,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            590
+          ],
+          "sale": [
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 WEEK",
+      "details": "Trial pass",
+      "trial": true,
+      "best": false,
+      "discount": 15,
+      "rates": [
+        {
+          "label": "",
+          "list": [
+            1180
+          ],
+          "sale": [
+            1000
+          ]
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "name": "Women's Wellness",
+      "photo": "images/wellness.jpg",
+      "tag": "WOMEN",
+      "summary": "PCOD / PCOS, weight loss and weight gain",
+      "note": "",
+      "details": "PCOD / PCOS support\nWeight loss\nWeight gain",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "3 months",
+          "list": [
+            17650,
+            41180
+          ],
+          "sale": [
+            15000,
+            35000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fit Mom",
+      "photo": "images/fit-mom.jpg",
+      "tag": "MOMS",
+      "summary": "Pre-natal and post-natal",
+      "note": "Plus membership and GST.",
+      "details": "Pre-natal training\nPost-natal training",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "3 months",
+          "list": [
+            47060
+          ],
+          "sale": [
+            40000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Active Men",
+      "photo": "images/active-men.jpg",
+      "tag": "MEN",
+      "summary": "Hypertension, diabetes, fatty liver and sleep disorder",
+      "note": "Lifestyle disease conditions.",
+      "details": "Hypertension\nDiabetes\nFatty liver\nSleep disorder",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "3 months",
+          "list": [
+            17650,
+            41180
+          ],
+          "sale": [
+            15000,
+            35000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golden Age",
+      "photo": "images/golden-age.jpg",
+      "tag": "50+",
+      "summary": "General assessment, strength and conditioning, mobility, core stability",
+      "note": "",
+      "details": "General assessment\nStrength and conditioning\nMobility\nCore stability",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "1 month",
+          "list": [
+            8240
+          ],
+          "sale": [
+            7000
+          ]
+        },
+        {
+          "label": "3 months",
+          "list": [
+            23530
+          ],
+          "sale": [
+            20000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transformation",
+      "photo": "images/transformation.jpg",
+      "tag": "TRANSFORM",
+      "summary": "100 days and 180 days",
+      "note": "",
+      "details": "",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "100 days",
+          "list": [
+            41180,
+            47060
+          ],
+          "sale": [
+            35000,
+            40000
+          ]
+        },
+        {
+          "label": "180 days",
+          "list": [
+            88240
+          ],
+          "sale": [
+            75000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sports Injury Rehabilitation",
+      "photo": "images/rehab.jpg",
+      "tag": "REHAB",
+      "summary": "Per session",
+      "note": "",
+      "details": "",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "Per session",
+          "list": [
+            880
+          ],
+          "sale": [
+            750
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Competition Preparation",
+      "photo": "images/competition.jpg",
+      "tag": "COMPETE",
+      "summary": "Bodybuilding, men's physique and powerlifting · 10 weeks",
+      "note": "",
+      "details": "Bodybuilding\nMen's physique\nPowerlifting",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "10 weeks",
+          "list": [
+            23530,
+            47060
+          ],
+          "sale": [
+            20000,
+            40000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "General Training",
+      "photo": "images/general-training.jpg",
+      "tag": "COACHING",
+      "summary": "Coach or senior coach",
+      "note": "",
+      "details": "",
+      "discount": 15,
+      "rates": [
+        {
+          "label": "Coach",
+          "list": [
+            7060,
+            11760
+          ],
+          "sale": [
+            6000,
+            10000
+          ]
+        },
+        {
+          "label": "Senior coach",
+          "list": [
+            8240,
+            14710
+          ],
+          "sale": [
+            7000,
+            12500
+          ]
+        }
+      ]
+    }
+  ],
+  "trainers": [],
+  "gallery": [
+    {
+      "category": "racks",
+      "photo": "images/gym-3108-1.jpg",
+      "name": "Power rack beside the weight benches"
+    },
+    {
+      "category": "racks",
+      "photo": "images/gym-6896-2.jpg",
+      "name": "Adjustable bench on the free weight floor"
+    },
+    {
+      "category": "racks",
+      "photo": "images/gym-6896-1.jpg",
+      "name": "Squat rack by the turf lane"
+    },
+    {
+      "category": "cardio",
+      "photo": "images/gym-3119-4.jpg",
+      "name": "Treadmills and indoor cycles"
+    },
+    {
+      "category": "cardio",
+      "photo": "images/gym-3119-3.jpg",
+      "name": "Cycling stations by the windows"
+    },
+    {
+      "category": "cardio",
+      "photo": "images/gym-3119-2.jpg",
+      "name": "Exercise bikes beside the weight machines"
+    },
+    {
+      "category": "weights",
+      "photo": "images/gym-3108-2.jpg",
+      "name": "Full dumbbell rack along the mirrors"
+    },
+    {
+      "category": "weights",
+      "photo": "images/gym-6896-3.jpg",
+      "name": "Two tiers of dumbbells"
+    },
+    {
+      "category": "weights",
+      "photo": "images/gym-3108-4.jpg",
+      "name": "Free weights facing the strength area"
+    },
+    {
+      "category": "weights",
+      "photo": "images/gym-6896-4.jpg",
+      "name": "End of the dumbbell rack"
+    },
+    {
+      "category": "weights",
+      "photo": "images/gym-3108-3.jpg",
+      "name": "Close view of the dumbbell selection"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3110-2.jpg",
+      "name": "Plate-loaded strength machine"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3108-5.jpg",
+      "name": "Weight plates and machine handles"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3110-4.jpg",
+      "name": "Seated machine beside the mirror"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-6896-5.jpg",
+      "name": "Strength equipment near the cycling area"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3110-1.jpg",
+      "name": "Padded station beside the free weights"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3110-5.jpg",
+      "name": "Strength machines along the mirrored wall"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3119-1.jpg",
+      "name": "Weight machines on the training floor"
+    },
+    {
+      "category": "strength",
+      "photo": "images/gym-3110-3.jpg",
+      "name": "Side view of the plate-loaded station"
+    },
+    {
+      "category": "cables",
+      "photo": "images/gym-3125-3.jpg",
+      "name": "Cable tower beside a barbell station"
+    },
+    {
+      "category": "cables",
+      "photo": "images/gym-3119-5.jpg",
+      "name": "Cable weights and pulleys"
+    },
+    {
+      "category": "cables",
+      "photo": "images/gym-3125-4.jpg",
+      "name": "Cable station facing the mirrors"
+    },
+    {
+      "category": "cables",
+      "photo": "images/gym-3125-2.jpg",
+      "name": "Upper frame of a cable machine"
+    },
+    {
+      "category": "cables",
+      "photo": "images/gym-3125-5.jpg",
+      "name": "Weight stacks beside the open floor"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3116-1.jpg",
+      "name": "Glass entrance to Fury Fitness"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3116-2.jpg",
+      "name": "Member check-in scanner"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3116-3.jpg",
+      "name": "Entrance leading to the turf"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3116-4.jpg",
+      "name": "Indoor turf beside the glass wall"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3116-5.jpg",
+      "name": "Training lane on the gym floor"
+    },
+    {
+      "category": "entry",
+      "photo": "images/gym-3125-1.jpg",
+      "name": "Trophy display overlooking the turf"
+    }
+  ],
+  "revision": 1
+}
