@@ -16,16 +16,53 @@ const FuryCloud=(()=>{
  async function authorize(token){
   if(!token||!await call('/rest/v1/rpc/fury_is_admin',token,'POST',{}))throw Object.assign(Error('Admin access required.'),{status:401})
  }
+ const defaults=[
+  {
+    "profile": "manikandan",
+    "name": "Manikandan",
+    "specialty": "Natural Bodybuilding Coach · Personal Trainer · Physique Transformation Specialist",
+    "details": "Manikandan is a natural bodybuilding coach and personal trainer who has competed in more than 20 bodybuilding competitions across India. He brings his experience on the district and national stage to every client’s training programme.",
+    "experience": "He has coached athletes who went on to win medals at state and national bodybuilding and powerlifting championships.\nHis approach combines scientific training principles, disciplined nutrition and consistent practice. He tailors each plan to the individual so clients can sustain their progress."
+  },
+  {
+    "profile": "jothi-priya",
+    "name": "Jothi Priya",
+    "specialty": "Fitness Trainer · National-Level Powerlifting Athlete",
+    "details": "Jothi Priya is a fitness trainer and national-level powerlifter at Fury Fitness. In her first year of coaching, she has brought the discipline of competitive lifting to everyday training.",
+    "experience": "She helps clients learn each movement, build strength gradually and gain confidence as they work towards their own fitness goals."
+  }
+]
+ function prepareProfiles(db){
+  db.services??=db.packages.map(p=>({name:p.name,target:p.name}))
+  if(db.profilesManaged)return db
+  const normalize=s=>s.toLowerCase().replace(/[\s-]+/g,'')
+  for(const coach of defaults){
+   const match=db.trainers.find(x=>normalize(x.name)===normalize(coach.name))
+   if(match)Object.assign(match,{...coach,...match,profile:coach.profile})
+   else db.trainers.push({...coach})
+  }
+  return db
+ }
  async function read(token){
   const [row]=await call(table,token)
   if(!row)throw Error('Fury site record missing.')
-  return {...row.content,revision:row.revision}
+  return prepareProfiles({...row.content,revision:row.revision})
  }
  async function save(token,db,kind,{item,index,upload}){
   const {revision,...content}=structuredClone(db)
-  if(!['trainers','gallery','memberships','packages'].includes(kind))throw Error('Unknown section')
+  if(!['services','trainers','gallery','memberships','packages'].includes(kind))throw Error('Unknown section')
   const rows=content[kind]
   if(index< -1||index>=rows.length||!Number.isInteger(index))throw Error('Invalid selection')
+  if(kind==='packages'&&index>=0){
+   for(const service of content.services){
+    if(service.target===rows[index].name)service.target=item?.name||''
+   }
+  }
+  if(kind==='services'&&item){
+   item.name=item.name.trim()
+   if(rows.some((x,i)=>i!==index&&x.name.toLowerCase()===item.name.toLowerCase()))throw Error('This service already exists.')
+   if(item.target&&!content.packages.some(p=>p.name===item.target))throw Error('Choose a valid package.')
+  }
   if(item){
    if(!item.name.trim())throw Error('Enter a name or description.')
    if(kind==='memberships'||kind==='packages'){
@@ -44,11 +81,16 @@ const FuryCloud=(()=>{
    if(index===-1)rows.push(item)
    else rows[index]=item
   }else if(index>=0)rows.splice(index,1)
+  return commit(token,{...content,revision})
+ }
+ async function commit(token,db){
+  const {revision,...content}=db
+  content.profilesManaged=true
   const [saved]=await call(table+'&revision=eq.'+revision,token,'PATCH',{content,revision:revision+1},{Prefer:'return=representation'})
   if(!saved)throw Error('The site changed elsewhere. Refresh before editing again.')
   return {...saved.content,revision:saved.revision}
  }
- return {login,read,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
+ return {login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
 })()
 if(typeof module!=='undefined')module.exports=FuryCloud
 
