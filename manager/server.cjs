@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const root=path.resolve(__dirname,'../fury-fitness')
-const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',jpg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4'}
+const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',jpg:'image/jpeg',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp4:'video/mp4'}
 const server=http.createServer(async(req,res)=>{
  const send=(code,msg)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(msg))}
  const origin='http://127.0.0.1:'+server.address().port
@@ -11,7 +11,7 @@ const server=http.createServer(async(req,res)=>{
  try{
  const url=req.url.split('?')[0]
  const name=url==='/'?'index.html':url.slice(1)
- if(!/^(?:(?:css|images|videos|js)\/)?[\w-]+\.(html|js|jpg|png|css|webp|mp4)$/.test(name))return send(404,'Missing')
+ if(!/^(?:(?:css|images|videos|js)\/)?[\w-]+\.(html|js|jpg|png|css|webp|woff2|mp4)$/.test(name))return send(404,'Missing')
  const file=path.join(root,name)
  if(!fs.existsSync(file))return send(404,'Missing')
  res.setHeader('Content-Type',types[name.split('.').pop()])
