@@ -8,16 +8,24 @@ try{
  for(const page of ['index','gallery','contact','memberships','packages','trainers','about','admin']){
  const html=await get(page+'.html')
  assert(html.includes('js/cloud.js'))
- for(const [,link] of html.split('<script>')[0].matchAll(/(?:src|href|poster)="([^"]+)"/g))if(!/^(https?:|#|tel:|mailto:)/.test(link))assert(fs.existsSync('fury-fitness/'+link),link)
+ for(const [,link] of html.split('<script>')[0].matchAll(/(?:src|href|poster)="([^"]+)"/g))if(!/^(https?:|#|tel:|mailto:)/.test(link)){
+   const [path,anchor]=link.split('#')
+   const file='fury-fitness/'+path
+   assert(fs.existsSync(file),link)
+   if(anchor)assert(fs.readFileSync(file,'utf8').includes('id="'+anchor+'"'),link)
+ }
  if(page==='admin')new Function(html.split('<script>')[1].split('</script>')[0])
  else assert(html.includes('js/content.js'))
  }
  for(const file of ['auth.json','manager/auth.json','api','data.json'])assert.equal((await fetch(origin+'/'+file)).status,404)
  const script=await get('js/content.js')
- const render=new Function(script.slice(script.indexOf('function safePhoto'),script.indexOf('async function refresh'))+';return getBlocks')()
+ const render=new Function(script.slice(script.indexOf('const memberPhotos'),script.indexOf('async function refresh'))+';return getBlocks')()
  const db=await require('./fury-fitness/js/cloud.js').read()
  console.log('Cloud photos',db.gallery.filter(x=>x.photo.startsWith('https')).length); const blocks=render(db)
- assert.equal(blocks.count,db.packages.length)
+ const visible=db.packages
+ assert.equal(blocks.count,visible.length)
+ assert.deepEqual(blocks.serviceNames,visible.map(x=>x.name))
+ assert.doesNotMatch(blocks.cards+blocks.packages+blocks.options,/member-mom/i)
  assert.equal(['racks','cardio','weights','strength','cables','entry'].reduce((sum,k)=>sum+(blocks[k].match(/<img /g)||[]).length,0),db.gallery.length)
  console.log('Local pages, assets, admin isolation and cloud rendering passed',db.revision,db.gallery.length,db.memberships.length,db.packages.length)
 }finally{proc.kill()}
