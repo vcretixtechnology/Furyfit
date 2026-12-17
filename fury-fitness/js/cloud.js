@@ -16,6 +16,14 @@ const FuryCloud=(()=>{
  async function authorize(token){
   if(!token||!await call('/rest/v1/rpc/fury_is_admin',token,'POST',{}))throw Object.assign(Error('Admin access required.'),{status:401})
  }
+ const christopher={
+  "profile": "christopher-raj",
+  "name": "Christopher Raj",
+  "photo": "images/christopher-raj.jpg",
+  "specialty": "Personal Trainer | State-level Physique Competitor",
+  "details": "Christopher coaches clients in Chennai and online. He builds workout and nutrition plans around your goals, schedule and equipment, with regular check-ins to track fat loss, muscle gain and strength. He also prepares athletes for state-level bodybuilding competitions.",
+  "experience": "One year of coaching experience\nTwo state-level Men's Physique competitions\nNASM Essentials of Corrective Exercise\nCFR Nutrition and Supplement Course"
+}
  const defaults=[
   {
     "profile": "manikandan",
@@ -34,6 +42,11 @@ const FuryCloud=(()=>{
 ]
  function prepareProfiles(db){
   db.services??=db.packages.map(p=>({name:p.name,target:p.name}))
+  if(!db.christopherAdded){
+   const existing=db.trainers.find(t=>t.profile===christopher.profile||t.name.trim().toLowerCase()==='christopher raj')
+   if(!existing)db.trainers.push({...christopher})
+   else existing.photo ||= christopher.photo
+  }
   if(db.profilesManaged)return db
   const normalize=s=>s.toLowerCase().replace(/[\s-]+/g,'')
   for(const coach of defaults){
@@ -65,12 +78,7 @@ const FuryCloud=(()=>{
   }
   if(item){
    if(!item.name.trim())throw Error('Enter a name or description.')
-   if(kind==='memberships'||kind==='packages'){
-    if(!item.rates.length)throw Error('Add a price first.')
-    for(const rate of item.rates){
-     if(rate.list.length!==rate.sale.length||rate.list[1]<rate.list[0]||rate.sale[1]<rate.sale[0]||rate.sale.some((n,i)=>n>rate.list[i]||(!item.discount&&n!==rate.list[i])))throw Error('Check the price and discount. The second amount must be at least the first.')
-    }
-   }
+   if(kind==='trainers'&&rows.some((t,i)=>i!==index&&t.name.trim().toLowerCase()===item.name.trim().toLowerCase()))throw Error('This trainer already has a profile.')
    if(upload){
     const file=new Blob([Uint8Array.from(atob(upload),c=>c.charCodeAt(0))],{type:'image/jpeg'})
     const name='fury-media/'+crypto.randomUUID()+'.jpg'
@@ -86,6 +94,7 @@ const FuryCloud=(()=>{
  async function commit(token,db){
   const {revision,...content}=db
   content.profilesManaged=true
+  content.christopherAdded=true
   const [saved]=await call(table+'&revision=eq.'+revision,token,'PATCH',{content,revision:revision+1},{Prefer:'return=representation'})
   if(!saved)throw Error('The site changed elsewhere. Refresh before editing again.')
   return {...saved.content,revision:saved.revision}

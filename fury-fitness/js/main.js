@@ -7,7 +7,6 @@ const wa=t=>`https://wa.me/${FURY.phone}?text=${encodeURIComponent(t)}`;
 const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Gallery","gallery.html"],["Contact","contact.html"]];
 const cur=location.pathname.split("/").pop()||"index.html";
 document.body.insertAdjacentHTML("afterbegin",`<div id="loader" aria-hidden="true"><div class="ld"><svg class="gold-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="48" pathLength="100" /></svg><img src="images/logo-full.png" alt="Fury Fitness" fetchpriority="high"></div></div>
-<div class="strip"><span>Fury Fitness &middot; Medavakkam, Chennai &middot; <a href="memberships.html"><!--start-offer-->15% off on all plans<!--end-offer--></a></span><span class="top-hours">${FURY.hours.map(time=>`<span>${time}</span>`).join("")}</span></div>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="images/logo.webp" alt="Fury Fitness logo"><span>FURY FITNESS</span></a>
 <nav id="nav"><ul>${pages.map(p=>`<li><a href="${p[1]}" class="${p[1]==cur?"on":""}">${p[0]}</a></li>`).join("")}</ul></nav>
 <button type="button" class="btn fill" data-join aria-haspopup="dialog">Join now</button><button class="burger" aria-label="Menu" id="bg"><span></span><span></span></button></div></header>`);

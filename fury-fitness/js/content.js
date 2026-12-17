@@ -9,35 +9,33 @@ function safePhoto(path){
  return 'images/logo.webp'
 }
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const money=a=>a.map(n=>'₹'+Number(n).toLocaleString('en-IN')).join(' – ')
 const cta=(x,label)=>'<a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in '+esc(x.name)+'.">'+label+'</a>'
 const photo=x=>x.photo?'<img loading="lazy" class="program-photo" src="'+safePhoto(x.photo)+'" alt="">':''
-const off=x=>x.discount?'<span class="off">'+Number(x.discount)+'% OFF</span>':''
-function rates(x){
- return '<div class="rows">'+x.rates.map(r=>'<div class="row"><span>'+esc(r.label)+'</span><b>'+money(r.sale)+(x.discount?'<s class="mp">'+money(r.list)+'</s>':'')+'</b></div>').join('')+'</div>'
-}
 function price(x){
- const r=x.rates[0]
- return '<div class="card price rv'+(x.best?' pop':'')+'">'+(x.best?'<em>BEST VALUE</em>':'')+'<small>'+esc(x.name)+'</small><div class="mrp">'+(x.discount?'<s>'+money(r.list)+'</s>'+off(x):'')+'</div><div class="amt">'+money(r.sale)+'</div><p>'+esc(x.details)+'</p>'+(x.trial?cta(x,'Book trial'):'<button type="button" class="btn fill" data-join aria-haspopup="dialog">Join now</button>')+'</div>'
+ const details=(x.details||'').replace(/^\+?\s*GST\s*[^\w]*/i,'').replace(/lowest cost per month/i,'Annual membership')
+ return '<div class="card price rv'+(x.best?' pop':'')+'">'+(x.best?'<em>POPULAR</em>':'')+'<small>'+esc(x.name)+'</small><p>'+esc(details)+'</p>'+cta(x,'Enquire')+'</div>'
 }
 function program(x){
- return '<div class="card pk rv"><div class="'+(x.photo?'program-intro':'')+'">'+photo(x)+'<div><div class="tgs">'+(x.tag?'<small class="tg">'+esc(x.tag)+'</small>':'')+(x.discount?'<small class="tg red">'+Number(x.discount)+'% OFF</small>':'')+'</div><h3>'+esc(x.name)+'</h3></div></div>'+rates(x)+(x.note?'<p class="nt">'+esc(x.note)+'</p>':'')+'<ul>'+x.details.split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+cta(x,'Enquire')+'</div>'
+ const options=(x.options??x.rates?.map(r=>r.label)??[]).filter(Boolean)
+ const actions=options.length?options.map(label=>'<div class="option-line"><span>'+esc(label)+'</span>'+cta({name:x.name+' ('+label+')'},'Enquire')+'</div>').join(''):cta(x,'Enquire')
+ return '<article class="card pk rv"><div class="'+(x.photo?'program-intro':'')+'">'+photo(x)+'<div><div class="tgs">'+(x.tag?'<small class="tg">'+esc(x.tag)+'</small>':'')+'</div><h3>'+esc(x.name)+'</h3></div></div><ul>'+(x.details||'').split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><div class="enquiries">'+actions+'</div></article>'
 }
-function trainer(x){
- return '<article class="card pk coach">'+photo(x)+'<div class="tgs"><small class="tg">'+esc(x.specialty)+'</small></div><h3>'+esc(x.name)+'</h3><p>'+esc(x.experience)+'</p><p class="bio">'+esc(x.details)+'</p>'+cta(x,'Ask about coaching')+'</article>'
+function trainer(x,i){
+ const id=x.profile==='christopher-raj'?x.profile:'trainer-'+i
+ const credentials=(x.experience||'').split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')
+ return '<article class="profile-row" id="'+id+'">'+photo(x)+'<div><h2>'+esc(x.name)+'</h2><strong>'+esc(x.specialty)+'</strong><p>'+esc(x.details)+'</p><ul>'+credentials+'</ul>'+cta(x,'Enquire')+'</div></article>'
 }
 function getBlocks(db){
- const offers=new Set([...db.memberships,...db.packages].map(x=>x.discount))
  const blocks={
- offer:offers.size===1&&[...offers][0]?Number([...offers][0])+'% off on all plans':'View plans and offers',
  count:db.packages.length,
  serviceNames:db.packages.map(x=>x.name),
  memberships:db.memberships.filter(x=>!x.trial).map(price).join(''),
  trials:db.memberships.filter(x=>x.trial).map(price).join(''),
- cards:db.packages.map(x=>'<a class="card rv" '+(!x.photo?'style="display:block"':'')+' href="packages.html">'+photo(x)+'<div class="in"><h3>'+esc(x.name)+'</h3><p>'+esc(x.summary)+'</p></div></a>').join(''),
+ cards:db.packages.map(x=>'<article class="card rv">'+photo(x)+'<div class="in"><h3>'+esc(x.name)+'</h3><p>'+esc(x.summary)+'</p>'+cta(x,'Enquire')+'</div></article>').join(''),
  packages:db.packages.map(program).join(''),
  options:[...db.packages,...db.trainers].map(x=>'<option>'+esc(x.name)+'</option>').join(''),
- trainers:db.trainers.length?db.trainers.filter(x=>!['manikandan','jothi-priya'].includes(x.profile)).map(trainer).join(''):'<article class="card pk coach"><h2>Looking for a coach?</h2><p class="bio">Tell us your goals and preferred training time. Our team will help you choose a trainer.</p>'+cta({name:'personal training'},'Find a trainer')+'</article>'
+ trainers:db.trainers.filter(x=>!['manikandan','jothi-priya'].includes(x.profile)).map(trainer).join('')
+
  }
  for(const key of ['racks','cardio','weights','strength','cables','entry']){
  blocks[key]=db.gallery.filter(x=>x.category===key).map(x=>'<a href="'+safePhoto(x.photo)+'"><img src="'+safePhoto(x.photo)+'" alt="'+esc(x.name)+'" loading="lazy"></a>').join('\n')
@@ -73,6 +71,15 @@ async function refresh(){
   })
  }
  const blocks=getBlocks(db)
+ const links=document.querySelector('.coach-links')
+ if(links){
+  links.querySelectorAll('[data-extra]').forEach(a=>a.remove())
+  db.trainers.filter(x=>!['manikandan','jothi-priya'].includes(x.profile)).forEach((x,i)=>{
+   const a=document.createElement('a')
+   a.dataset.extra='';a.href=x.profile==='christopher-raj'?'#christopher-raj':'#trainer-'+i
+   a.textContent=x.name;links.append(a)
+  })
+ }
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT)
  const starts=[]
  while(walker.nextNode())if(walker.currentNode.data.startsWith('start-'))starts.push(walker.currentNode)
@@ -92,5 +99,6 @@ async function refresh(){
  document.dispatchEvent(new CustomEvent('fury-services',{detail:{names:blocks.serviceNames,entries:db.services}}))
  document.dispatchEvent(new CustomEvent('fury-content',{detail:{plans:db.memberships.filter(x=>!x.trial).map(x=>x.name)}}))
 }
-refresh().catch(err=>console.warn('Showing the saved site copy.',err.message))
+if(typeof module!=='undefined')module.exports=getBlocks
+else refresh().catch(err=>console.warn('Showing the saved site copy.',err.message))
 })()
