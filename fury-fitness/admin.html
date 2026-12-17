@@ -67,7 +67,8 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:4px;margin-r
 <script src="js/cloud.js"></script><script>
 const $=id=>document.getElementById(id)
 let key=sessionStorage.furyKey||''
-const kinds={trainers:'Trainer',services:'Service',memberships:'Membership',packages:'Package',gallery:'Photo'}
+const planText=x=>(x.details||'').replace(/^\+?\s*GST\s*[^\w]*/i,'').replace(/lowest cost per month/i,'Annual membership')
+const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',gallery:'Photo'}
 const groups={racks:'Racks & benches',cardio:'Cardio',weights:'Dumbbells & free weights',strength:'Strength machines',cables:'Cable stations',entry:'Entrance & turf'}
 let db,kind='trainers',index,upload=''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -86,8 +87,8 @@ function render(msg=''){
  $('add').hidden=false
  $('add').textContent='+ Add '+kinds[kind].toLowerCase()
  $('status').textContent=msg
- $('syncProfiles').hidden=!!db.profilesManaged||kind!=='trainers'
- $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='gallery'?groups[x.category]:kind==='trainers'?[x.specialty,x.experience].filter(Boolean).join(' / '):x.rates.map(r=>r.label+' ₹'+r.sale.join(' – ₹')).join(' · ')+' · '+x.discount+'% off')+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
+ $('syncProfiles').hidden=!!db.profilesManaged&&!!db.christopherAdded||kind!=='trainers'
+ $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='gallery'?groups[x.category]:kind==='trainers'?[x.specialty,x.experience].filter(Boolean).join(' / '):(x.options??x.rates?.map(r=>r.label)??[]).join(' / ')||planText(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
@@ -105,55 +106,10 @@ $('records').onclick=async e=>{
 }
 const field=(name,label,value='',attrs='')=>'<label>'+label+'<input name="'+name+'" value="'+esc(value)+'" '+attrs+'></label>'
 
-function rate(r={label:'',list:[],sale:[]}){
- const row=document.createElement('fieldset')
- const num='type="number" min="0" step="0.01" inputmode="decimal"'
- row.innerHTML=(kind==='memberships'?'':field('label','Duration (optional)',r.label,'placeholder="e.g. 3 months or per session"'))+
- '<label><input type="checkbox" class="range-toggle"> Prices vary for this plan</label>'+
- '<div class="amounts">'+field('list','<span>Price (&#8377;)</span>',r.list[0],num+' required')+field('max','To (&#8377;)',r.list[1],num)+'</div>'+
- '<output aria-live="polite"></output>'
- if(kind!=='memberships'){
- const remove=document.createElement('button')
- remove.type='button';remove.textContent='Remove price'
- remove.onclick=()=>{row.remove();syncButtons()}
- row.append(remove)
- }
- $('rates').append(row)
- row.querySelector('.range-toggle').checked=r.list.length===2
- row.original=r
- row.discount=Number($('form').elements.discount.value)
- updatePrice(row)
- syncButtons()
-}
-function syncButtons(){
- const buttons=$('rates').querySelectorAll('button')
- buttons.forEach(b=>b.hidden=buttons.length===1)
-}
-function calculate(prices,discount,original,oldDiscount){
- return prices.map((price,i)=>price===original.list[i]&&discount===oldDiscount
-  ?original.sale[i]:Math.round(Math.round(price*100)*(10000-Math.round(discount*100))/10000)/100)
-}
-function updatePrice(row){
- const range=row.querySelector('.range-toggle').checked
- const first=row.querySelector('[name=list]'),last=row.querySelector('[name=max]')
- row.querySelector('.amounts').classList.toggle('pair',range)
- row.querySelector('label span').textContent=range?'From (\u20b9)':'Price (\u20b9)'
- last.closest('label').hidden=!range
- last.disabled=!range;last.required=range
- const discount=$('form').elements.discount
- const inputs=range?[first,last]:[first]
- const values=inputs.map(i=>i.valueAsNumber)
- const reversed=range&&values[1]<values[0]
- last.setCustomValidity(reversed?'Enter an amount at least as high as the first price.':'')
- const valid=discount.validity.valid&&inputs.every(i=>i.validity.valid)
- const sale=calculate(values,discount.valueAsNumber,row.original,row.discount)
- row.pricing={list:values,sale}
- const amount=sale.map(n=>'\u20b9'+n.toLocaleString('en-IN',{maximumFractionDigits:2})).join(' to ')
- row.querySelector('output').textContent=reversed?'The second price must be at least the first price.':!valid?'Enter a price and a discount from 0 to 100%.':(discount.valueAsNumber?'Customer pays ':'Customer pays ')+amount
-}
 function openForm(i){
  index=i;upload=''
- const x=db[kind][i]||{}
+ const x={...db[kind][i]}
+ if(kind==='memberships')x.details=planText(x)
  $('heading').textContent=(i<0?'Add ':'Edit ')+kinds[kind]
  $('error').textContent='';$('save').disabled=false
  let s=field('name',kind==='gallery'?'Photo description':'Name',x.name,'required maxlength="120"')
@@ -161,7 +117,7 @@ function openForm(i){
   $('save').textContent='Save service'
   $('fields').innerHTML=s+'<label>Link to<select name="target"><option value="">Contact us</option>'+
    db.packages.map(p=>'<option value="'+esc(p.name)+'" '+(x.target===p.name?'selected':'')+'>'+esc(p.name)+'</option>').join('')+
-   '</select></label><p>This changes the Services menu only. Manage plans and prices in Packages.</p>'
+   '</select></label><p>This changes the Services menu only. Manage training options in Packages.</p>'
   $('editor').showModal()
   return
  }
@@ -177,12 +133,10 @@ function openForm(i){
   $('editor').scrollTop=0
   return
  }
- if(kind==='packages')s+=field('tag','Category',x.tag)+field('summary','Homepage summary',x.summary)+field('note','Pricing note',x.note)
- if(kind==='memberships')s+=['trial','best'].map(k=>'<label><input type="checkbox" name="'+k+'" '+(x[k]?'checked':'')+'> '+(k==='trial'?'Trial pass':'Best value')+'</label>').join('')
+ if(kind==='packages')s+=field('tag','Category',x.tag)+field('summary','Homepage summary',x.summary)+'<label>Options or durations, one per line<textarea name="options">'+esc((x.options??x.rates?.map(r=>r.label)??[]).join("\n"))+'</textarea></label>'
+ if(kind==='memberships')s+=['trial','best'].map(k=>'<label><input type="checkbox" name="'+k+'" '+(x[k]?'checked':'')+'> '+(k==='trial'?'Trial pass':'Popular')+'</label>').join('')
  if(kind!=='gallery')s+='<label>'+(kind==='packages'?'Features, one per line':'Plan details')+'<textarea name="details">'+esc(x.details)+'</textarea></label>'
- if(kind==='memberships'||kind==='packages')s+=field('discount','Discount (%)',x.discount??0,'required type="number" min="0" max="100" step="0.01"')+'<p>Enter the regular price below. We calculate the discount for you.</p><div id="rates"></div>'+(kind==='memberships'?'':'<button type="button" onclick="rate()">+ Add another option</button>')
  $('fields').innerHTML=s
- if(kind==='memberships'||kind==='packages')(x.rates||[undefined]).forEach(rate)
  if($('file'))$('file').onchange=loadImage
  $('editor').showModal();$('editor').scrollTop=0
 }
@@ -201,22 +155,11 @@ async function loadImage(e){
  }catch{e.target.value='';$('error').textContent='Choose a readable JPG, PNG or WebP.'}
  finally{if(e.target.isConnected)$('save').disabled=false}
 }
-$('fields').oninput=e=>{
- if(e.target.name==='discount')$('rates').querySelectorAll('fieldset').forEach(updatePrice)
- else if(e.target.closest('fieldset'))updatePrice(e.target.closest('fieldset'))
-}
 $('form').onsubmit=async e=>{
  e.preventDefault()
  const item={...db[kind][index],...Object.fromEntries(new FormData(e.target))}
  if(kind==='memberships'){item.trial=e.target.elements.trial.checked;item.best=e.target.elements.best.checked}
- if(kind==='memberships'||kind==='packages'){
- item.discount=Number(item.discount)
- item.rates=[...document.querySelectorAll('fieldset')].map(row=>{
- updatePrice(row)
- return {label:row.querySelector('[name=label]')?.value||'',...row.pricing}
- })
- for(const k of ['list','max','sale','high','label'])delete item[k]
- }
+ if(kind==='packages')item.options=item.options.split('\n').map(s=>s.trim()).filter(Boolean)
  $('save').disabled=true
  try{await request({item,index,upload});$('editor').close();render('Saved. Refresh any open website tabs to see changes.')}
  catch(err){$('error').textContent=err.message}
