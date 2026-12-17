@@ -984,9 +984,28 @@ body:has(.join-dialog[open]) {overflow:hidden}
 .enquiries{width:100%;min-width:0}
 .option-line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #8885;padding-top:8px;margin-top:8px;font-weight:600}
 .fury-site .programs .option-line .btn{padding-inline:14px;margin:0}
-.profile-row{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,64px);align-items:center;scroll-margin-top:96px;padding-block:36px;border-top:1px solid #8886}
-.profile-row img.program-photo{width:min(100%,440px);height:auto;object-fit:contain;border-radius:8px}
-.profile-row>div{flex:1 1 340px;min-width:0;overflow-wrap:anywhere}
+/* Keep the bio and credentials balanced when an admin adds a portrait. */
+.fury-site .feature .intro:has(.program-photo){gap:24px 4%;padding-bottom:8px}
+.feature .intro>div:first-child{display:flow-root;min-width:0;overflow-wrap:anywhere}
+.feature .intro img.program-photo{
+ float:left;width:36%;max-width:220px;max-height:285px;height:auto;
+ object-fit:cover;object-position:center 20%;margin:0 20px 10px 0;border-radius:10px
+}
+.fury-site .feature .intro img+h2{font-size:clamp(22px,2.2vw,32px);margin-bottom:14px}
+.fury-site section:has(>.profiles){padding-block:0 24px}
+.fury-site section:has(>.profiles):not(:has(.profile-row)){display:none}
+.profile-row{display:grid;gap:clamp(16px,3vw,42px);align-items:start;scroll-margin-top:96px;padding-block:28px;border-top:1px solid #8886}
+.profile-row img.program-photo{width:100%;height:auto;max-height:420px;object-fit:cover;object-position:center 20%;border-radius:10px}
+.profile-row>div{min-width:0;overflow-wrap:anywhere}
+@media(min-width:721px){
+ .profile-row:has(img){grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+ .fury-site .feature .intro:has(.program-photo){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
+@media(max-width:720px){
+ .profile-row img.program-photo{max-width:420px;max-height:330px}
+ .feature .intro img.program-photo{margin-right:14px;width:34%}
+ .fury-site .feature .intro img+h2{font-size:clamp(18px,5vw,26px);overflow-wrap:normal}
+}
 .profile-row h2{font-size:clamp(32px,5vw,62px);margin-bottom:10px}
 .profile-row p,.profile-row ul{margin:18px 0;white-space:pre-line}
 .profile-row ul{list-style:none}
