@@ -88,7 +88,7 @@ function render(msg=''){
  $('add').textContent='+ Add '+kinds[kind].toLowerCase()
  $('status').textContent=msg
  $('syncProfiles').hidden=!!db.profilesManaged&&!!db.christopherAdded||kind!=='trainers'
- $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='gallery'?groups[x.category]:kind==='trainers'?[x.specialty,x.experience].filter(Boolean).join(' / '):(x.options??x.rates?.map(r=>r.label)??[]).join(' / ')||planText(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
+ $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='gallery'?groups[x.category]:kind==='trainers'?[x.specialty,x.experience].filter(Boolean).join(' / '):rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
@@ -105,6 +105,48 @@ $('records').onclick=async e=>{
  }
 }
 const field=(name,label,value='',attrs='')=>'<label>'+label+'<input name="'+name+'" value="'+esc(value)+'" '+attrs+'></label>'
+
+
+const rupees=n=>'\u20b9'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
+function rateSummary(x){
+ const rows=x.rates||[]
+ return rows.map(r=>[r.label,r.sale?.map(rupees).join(' - ')].filter(Boolean).join(' ')).filter(Boolean).join(' / ')||x.options?.join(' / ')||planText(x)
+}
+function discounted(list,discount,original,oldDiscount){
+ return list.map((n,i)=>n===original.list?.[i]&&discount===oldDiscount&&original.sale?.[i]!=null
+  ?original.sale[i]:Math.round(Math.round(n*100)*(10000-Math.round(discount*100))/10000)/100)
+}
+function addRate(original={},oldDiscount=0){
+ const row=document.createElement('fieldset')
+ const amount='type="number" min="0" step="0.01" placeholder="Optional"'
+ row.innerHTML=(kind==='packages'?field('optionLabel','Duration or option',original.label||''):'')+
+  field('amount','Price (&#8377;)',original.list?.[0]??'',amount)+
+  '<details '+(original.list?.length>1?'open':'')+'><summary>Price range</summary>'+
+  field('maximum','Maximum price (&#8377;)',original.list?.[1]??'',amount)+'</details>'+
+  '<output aria-live="polite"></output>'+(kind==='packages'?'<button type="button">Remove option</button>':'')
+ const first=row.querySelector('[name=amount]'),last=row.querySelector('[name=maximum]')
+ row.refresh=()=>{
+  const discount=Number($('discount').value)
+  const list=[first,last].filter(el=>el.value!=='').map(el=>el.valueAsNumber)
+  first.setCustomValidity(last.value&&!first.value?'Enter the starting price.':'')
+  last.setCustomValidity(last.value&&first.valueAsNumber>last.valueAsNumber?'Maximum must be at least the starting price.':'')
+  const sale=discounted(list,discount,original,oldDiscount)
+  row.rate={label:row.querySelector('[name=optionLabel]')?.value.trim()||'',list,sale}
+  row.querySelector('output').textContent=![first,last,$('discount')].every(el=>el.validity.valid)?'Check the price and discount.':list.length?'Final price: '+sale.map(rupees).join(' - '):'No price set'
+ }
+ row.oninput=row.refresh
+ if(kind==='packages')row.querySelector('button').onclick=()=>row.remove()
+ $('rates').append(row)
+ row.refresh()
+}
+function startPricing(x){
+ const old=Number(x.discount||0)
+ $('discount').value=old
+ $('discount').oninput=()=>Array.from($('rates').children).forEach(row=>row.refresh())
+ const rows=kind==='packages'&&x.options?.length?x.options.map(label=>x.rates?.find(r=>r.label===label)||{label}):x.rates
+ for(const r of rows?.length?rows:[{}])addRate(r,old)
+ if($('addOption'))$('addOption').onclick=()=>addRate()
+}
 
 function openForm(i){
  index=i;upload=''
@@ -133,10 +175,13 @@ function openForm(i){
   $('editor').scrollTop=0
   return
  }
- if(kind==='packages')s+=field('tag','Category',x.tag)+field('summary','Homepage summary',x.summary)+'<label>Options or durations, one per line<textarea name="options">'+esc((x.options??x.rates?.map(r=>r.label)??[]).join("\n"))+'</textarea></label>'
+ if(kind==='packages')s+=field('tag','Category',x.tag)+field('summary','Homepage summary',x.summary)
  if(kind==='memberships')s+=['trial','best'].map(k=>'<label><input type="checkbox" name="'+k+'" '+(x[k]?'checked':'')+'> '+(k==='trial'?'Trial pass':'Popular')+'</label>').join('')
  if(kind!=='gallery')s+='<label>'+(kind==='packages'?'Features, one per line':'Plan details')+'<textarea name="details">'+esc(x.details)+'</textarea></label>'
+ const priced=kind==='memberships'||kind==='packages'
+ if(priced)s+='<h3>Optional pricing</h3><p>Visitors see Enquire instead of prices. The discount applies to every option below.</p><label>Discount (%)<input id="discount" type="number" min="0" max="100" step="0.01" placeholder="0"></label><div id="rates"></div>'+(kind==='packages'?'<button id="addOption" type="button">+ Add option</button>':'')
  $('fields').innerHTML=s
+ if(priced)startPricing(x)
  if($('file'))$('file').onchange=loadImage
  $('editor').showModal();$('editor').scrollTop=0
 }
@@ -159,7 +204,22 @@ $('form').onsubmit=async e=>{
  e.preventDefault()
  const item={...db[kind][index],...Object.fromEntries(new FormData(e.target))}
  if(kind==='memberships'){item.trial=e.target.elements.trial.checked;item.best=e.target.elements.best.checked}
- if(kind==='packages')item.options=item.options.split('\n').map(s=>s.trim()).filter(Boolean)
+ if(kind==='memberships'||kind==='packages'){
+  item.discount=Number($('discount').value)
+  item.rates=Array.from($('rates').children,row=>{row.refresh();return row.rate})
+  if(kind==='packages'){
+   if(item.rates.length>1&&item.rates.some(r=>!r.label)){
+    $('error').textContent='Give each option a duration or name.'
+    return
+   }
+   item.options=item.rates.map(r=>r.label).filter(Boolean)
+   if(new Set(item.options.map(s=>s.toLowerCase())).size!==item.options.length){
+    $('error').textContent='Use a different name for each option.'
+    return
+   }
+  }
+  for(const k of ['amount','maximum','optionLabel'])delete item[k]
+ }
  $('save').disabled=true
  try{await request({item,index,upload});$('editor').close();render('Saved. Refresh any open website tabs to see changes.')}
  catch(err){$('error').textContent=err.message}
