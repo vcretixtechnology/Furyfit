@@ -1061,12 +1061,12 @@ body:has(.join-dialog[open]) {overflow:hidden}
 @media(max-width:480px){.fury-site .team .coach-links a{padding:8px 5px;font-size:clamp(11px,3.3vw,15px)}}
 @media(max-width:1100px){
   .fury-site #nav>ul>li>a,.fury-site #nav .services summary{
-    color:#ffe17a;
-    text-shadow:0 0 5px #ffc33b80,0 0 14px #ffad2080,0 0 24px #ff940040;
+    color:#ffe477;
+    text-shadow:none;
   }
   .fury-site #nav>ul>li>a:is(.on,:hover,:focus-visible),
   .fury-site #nav .services[open] summary,.fury-site #nav summary:is(:hover,:focus-visible){
     color:#fff;
-    text-shadow:0 0 6px #fff9,0 0 16px #ffce6080;
+    text-shadow:none;
   }
 }
