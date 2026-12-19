@@ -165,15 +165,19 @@ function openForm(i){
   $('editor').showModal()
   return
  }
- if(['achievements','certifications'].includes(kind)){
-  $('fields').innerHTML=s+'<label>Details or recipient<textarea name="details">'+esc(x.details)+'</textarea></label>'
-  $('save').textContent='Save to About'
-  $('editor').showModal()
-  return
- }
  if(kind==='gallery')s+='<label>Section<select name="category">'+Object.entries(groups).map(([k,v])=>'<option value="'+k+'" '+(x.category===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  if(kind!=='memberships')s+='<label>Photo<input id="file" type="file" accept="image/jpeg,image/png,image/webp" '+(!x.photo&&kind==='gallery'?'required':'')+'></label><img id="preview" alt="" '+(x.photo?'src="'+esc(x.photo)+'"':'hidden')+'>'
  $('save').textContent=kind==='trainers'?'Save trainer':'Save to website'
+ if(['achievements','certifications'].includes(kind)){
+  $('fields').innerHTML=s+'<button type="button" class="danger" id="removePhoto" '+(x.photo?'':'hidden')+'>Remove image</button><label>Description<textarea name="details">'+esc(x.details)+'</textarea></label>'
+  $('preview').style.objectFit='contain'
+  $('removePhoto').onclick=clearPhoto
+  $('file').onchange=loadImage
+  $('save').textContent='Save to About'
+  $('editor').showModal()
+  $('editor').scrollTop=0
+  return
+ }
  if(kind==='trainers'){
   s+='<button type="button" class="danger" id="removePhoto" '+(x.photo?'':'hidden')+'>Remove photo</button>'
   $('fields').innerHTML=s+field('role','Coach role',x.role||'Coach','required maxlength="60"')+
@@ -181,7 +185,7 @@ function openForm(i){
    '<label>Areas of expertise<textarea name="expertise">'+esc(x.expertise)+'</textarea></label>'+field('specialty','Specialty',x.specialty,'required')+
    '<label>Experience and certifications<textarea name="experience">'+esc(x.experience)+'</textarea></label>'+
    '<label>Trainer bio<textarea name="details">'+esc(x.details)+'</textarea></label>'
-  $('removePhoto').onclick=clearTrainerPhoto
+  $('removePhoto').onclick=clearPhoto
   $('file').onchange=loadImage
   $('editor').showModal()
   $('editor').scrollTop=0
@@ -197,7 +201,7 @@ function openForm(i){
  if($('file'))$('file').onchange=loadImage
  $('editor').showModal();$('editor').scrollTop=0
 }
-function clearTrainerPhoto(){
+function clearPhoto(){
  upload=''
  $('file').value=''
  $('preview').removeAttribute('src')
@@ -226,7 +230,7 @@ async function loadImage(e){
 $('form').onsubmit=async e=>{
  e.preventDefault()
  const item={...db[kind][index],...Object.fromEntries(new FormData(e.target))}
- if(kind==='trainers'&&$('preview').hidden)item.photo=''
+ if($('removePhoto')&&$('preview').hidden)item.photo=''
  if(kind==='memberships'){item.trial=e.target.elements.trial.checked;item.best=e.target.elements.best.checked}
  if(kind==='memberships'||kind==='packages'){
   item.discount=Number($('discount').value)
