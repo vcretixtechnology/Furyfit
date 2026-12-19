@@ -93,12 +93,21 @@ const FuryCloud=(()=>{
   if(item){
    if(!item.name.trim())throw Error('Enter a name or description.')
    if(kind==='trainers'&&rows.some((t,i)=>i!==index&&t.name.trim().toLowerCase()===item.name.trim().toLowerCase()))throw Error('This trainer already has a profile.')
-   if(upload){
+   async function storePhoto(upload){
     const file=new Blob([Uint8Array.from(atob(upload),c=>c.charCodeAt(0))],{type:'image/jpeg'})
     const name='fury-media/'+crypto.randomUUID()+'.jpg'
     await call('/storage/v1/object/'+name,token,'POST',file,{'Content-Type':'image/jpeg'})
-    item.photo=host+'/storage/v1/object/public/'+name
+    return host+'/storage/v1/object/public/'+name
    }
+   if(kind==='trainers'&&Array.isArray(item.photos)){
+    if(item.photos.length>4)throw Error('Choose up to four photos.')
+    const saved=[]
+    for(const src of item.photos){
+     saved.push(src.startsWith('data:image/jpeg;base64,')?await storePhoto(src.split(',')[1]):src)
+    }
+    item.photos=saved
+    item.photo=saved[0]||''
+   }else if(upload)item.photo=await storePhoto(upload)
    if(kind==='gallery'&&!item.photo)throw Error('Select a photo.')
    if(index===-1)rows.push(item)
    else rows[index]=item
