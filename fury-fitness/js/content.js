@@ -20,10 +20,17 @@ function program(x){
  const actions=options.length?options.map(label=>'<div class="option-line"><span>'+esc(label)+'</span>'+cta({name:x.name+' ('+label+')'},'Enquire')+'</div>').join(''):cta(x,'Enquire')
  return '<article class="card pk rv"><div class="'+(x.photo?'program-intro':'')+'">'+photo(x)+'<div><div class="tgs">'+(x.tag?'<small class="tg">'+esc(x.tag)+'</small>':'')+'</div><h3>'+esc(x.name)+'</h3></div></div><ul>'+(x.details||'').split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><div class="enquiries">'+actions+'</div></article>'
 }
+function coachId(x,i){
+ return ['manikandan','jothi-priya','christopher-raj'].includes(x.profile)?x.profile:'trainer-'+i
+}
 function trainer(x,i){
- const id=x.profile==='christopher-raj'?x.profile:'trainer-'+i
- const credentials=(x.experience||'').split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')
- return '<article class="profile-row" id="'+id+'">'+photo(x)+'<div><h2>'+esc(x.name)+'</h2><strong>'+esc(x.specialty)+'</strong><p>'+esc(x.details)+'</p><ul>'+credentials+'</ul>'+cta(x,'Enquire')+'</div></article>'
+ const facts=[x.highlights,x.experience].filter(Boolean).join('\n').split('\n').filter(Boolean)
+ return '<article class="profile-row" id="'+coachId(x,i)+'">'+photo(x)+'<div><small class="role">'+esc(x.role)+'</small><h2>'+esc(x.name)+'</h2><strong>'+esc(x.specialty)+'</strong><p>'+esc(x.details)+'</p>'+
+ (facts.length?'<ul>'+facts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
+ (x.expertise?'<p><b>Specialities</b><br>'+esc(x.expertise)+'</p>':'')+cta(x,'Enquire')+'</div></article>'
+}
+function honours(rows=[]){
+ return rows.map(x=>'<li><strong>'+esc(x.name)+'</strong><p>'+esc(x.details)+'</p></li>').join('')
 }
 function getBlocks(db){
  const blocks={
@@ -34,7 +41,10 @@ function getBlocks(db){
  cards:db.packages.map(x=>'<article class="card rv">'+photo(x)+'<div class="in"><h3>'+esc(x.name)+'</h3><p>'+esc(x.summary)+'</p>'+cta(x,'Enquire')+'</div></article>').join(''),
  packages:db.packages.map(program).join(''),
  options:[...db.packages,...db.trainers].map(x=>'<option>'+esc(x.name)+'</option>').join(''),
- trainers:db.trainers.filter(x=>!['manikandan','jothi-priya'].includes(x.profile)).map(trainer).join('')
+ trainers:db.trainers.map(trainer).join(''),
+ coachLinks:db.trainers.map((x,i)=>'<a href="#'+coachId(x,i)+'">'+esc(x.role)+'</a>').join(''),
+ achievements:honours(db.achievements),
+ certifications:honours(db.certifications)
 
  }
  for(const key of ['racks','cardio','weights','strength','cables','entry']){
@@ -44,42 +54,7 @@ function getBlocks(db){
 }
 async function refresh(){
  const db=await FuryCloud.read()
- for(const id of ['manikandan','jothi-priya']){
-  const article=document.querySelector('article#'+id)
-  if(!article)continue
-  const link=document.querySelector('.coach-links a[href="#'+id+'"]')
-  const coach=db.trainers.find(x=>x.profile===id)
-  if(!coach){article.remove();link?.remove();continue}
-  const title=article.querySelector('h1,.coach-name'),oldName=title.textContent
-  title.textContent=coach.name
-  if(link)link.textContent=coach.name
-  article.querySelector('.roles').replaceChildren(...coach.specialty.split(' · ').map(role=>{
-   const span=document.createElement('span');span.textContent=role;return span
-  }))
-  const button=article.querySelector('[data-wa]')
-  button.textContent='Train with '+coach.name
-  button.dataset.wa=button.dataset.wa.replace(oldName,()=>coach.name)
-  button.href=wa(button.dataset.wa)
-  const bio=article.querySelector('.intro > div')
-  bio.querySelectorAll('p').forEach(el=>el.remove())
-  for(const text of [coach.details,coach.experience].filter(Boolean).join('\n').split('\n').filter(Boolean)){
-   const para=document.createElement('p');para.textContent=text;bio.append(para)
-  }
-  if(coach.photo)bio.insertAdjacentHTML('afterbegin',photo(coach))
-  article.querySelectorAll('p:not(.roles)').forEach(el=>{
-   if(!bio.contains(el)&&!el.children.length)el.textContent=el.textContent.replaceAll(oldName,()=>coach.name)
-  })
- }
  const blocks=getBlocks(db)
- const links=document.querySelector('.coach-links')
- if(links){
-  links.querySelectorAll('[data-extra]').forEach(a=>a.remove())
-  db.trainers.filter(x=>!['manikandan','jothi-priya'].includes(x.profile)).forEach((x,i)=>{
-   const a=document.createElement('a')
-   a.dataset.extra='';a.href=x.profile==='christopher-raj'?'#christopher-raj':'#trainer-'+i
-   a.textContent=x.name;links.append(a)
-  })
- }
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT)
  const starts=[]
  while(walker.nextNode())if(walker.currentNode.data.startsWith('start-'))starts.push(walker.currentNode)

@@ -1011,3 +1011,51 @@ body:has(.join-dialog[open]) {overflow:hidden}
 .profile-row ul{list-style:none}
 .profile-row li:before{content:"\2713";color:var(--red);font-weight:800;margin-right:10px}
 .coach-links{flex-wrap:wrap}
+
+/* Brand, coach profiles and member information */
+.fury-site{--bright-gold:#ffda60}
+.fury-site .hero.crest{background:radial-gradient(ellipse at 50% 24%,#382708 0,transparent 52%),linear-gradient(120deg,#090909,#030303);min-height:calc(100svh - 80px);padding:36px 0 76px;align-items:center}
+.fury-site .crest:before,.fury-site .crest:after{display:none}
+.fury-site .crest .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;width:94%;max-width:1440px;margin:auto}
+.crest .hero-mark{display:block;width:clamp(150px,27svh,300px);height:auto;filter:brightness(1.55) saturate(1.22) drop-shadow(0 0 24px #ffbf3033);border-radius:50%;margin:0 auto 18px}
+.fury-site.home .hero.crest h1{font:italic 800 clamp(34px,7.8vw,114px)/1.04 "Fury Navigation",Impact,sans-serif;text-transform:uppercase;letter-spacing:-.025em;text-align:center;max-width:none;margin:0 auto 16px;color:white}
+.fury-site .crest h1 span{color:var(--bright-gold);display:inline}
+.fury-site .crest .wrap>p{max-width:610px;text-align:center;margin:0 auto 22px;color:#eee;font-size:clamp(16px,1.4vw,19px)}
+.fury-site .crest .cta,.fury-site .crest .badges{justify-content:center;margin-inline:auto;text-align:center}
+.fury-site .crest .badges{max-width:650px;width:100%}
+.fury-site .crest .badges>div{text-align:center;padding-inline:8px}
+.fury-site :is(h1,h2,h3) .gold,.fury-site .sec-h h2,.fury-site .honours h2,.fury-site .team h2,.fury-site .role,.fury-site .reel-grid h3,.fury-site .about-floor h2{background:none!important;color:var(--bright-gold)!important;-webkit-text-fill-color:currentColor}
+.fury-site .price small{font-size:clamp(22px,2vw,30px);line-height:1.25}
+.fury-site .price p{font-size:19px;line-height:1.55}
+.team{padding-block:54px}
+.team h1{font-size:clamp(40px,6vw,88px);line-height:1.1}
+.team .coach-links{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+.team .coach-links a{padding:10px 16px;border:1px solid #e7ba49;border-radius:6px;font-weight:700}
+.team .coach-links a:hover,.team .coach-links a:focus{background:var(--bright-gold);color:black}
+.team .role{display:block;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.team .profile-row{padding-block:36px}
+.team .profile-row li{margin-block:6px}
+.team .profile-row li:before{color:var(--bright-gold)}
+.honours .wrap,.reel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.honours h2{font-size:clamp(32px,4vw,58px)}
+.honours ul{list-style:none}
+.honours li{border-top:1px solid #8886;padding:18px 0}
+.honours strong{font-size:21px}
+.honours li p{white-space:pre-line}
+.honours .wrap>div:not(:has(li)),.honours:not(:has(li)){display:none}
+.reel-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 64px}
+.reel-grid article{display:flex;flex-direction:column;gap:12px;min-width:0}
+.reel-grid iframe{border:none;width:100%;height:clamp(470px,44vw,650px);border-radius:12px;margin-top:auto;background:#111}
+.reel-grid a{font-weight:700;text-decoration:underline}
+@media(max-width:850px){
+ .reel-grid,.honours .wrap{grid-template-columns:1fr}
+ .reel-grid article{width:min(100%,440px);margin:auto}
+ .reel-grid iframe{height:min(155vw,640px)}
+ .team .coach-links a{font-size:14px;padding:8px}
+ .fury-site .crest .cta{display:flex;flex-wrap:wrap;gap:10px}
+ .fury-site .crest .cta .btn{width:auto;padding:14px;font-size:13px}
+ .fury-site .crest .badges span{font-size:13px}
+}
+.fury-site .crest .cta,.fury-site .crest .badges{opacity:1!important}
+.fury-site .team .coach-links{padding:12px 0;gap:7px;justify-content:flex-start}
+@media(max-width:480px){.fury-site .team .coach-links a{padding:8px 5px;font-size:clamp(11px,3.3vw,15px)}}

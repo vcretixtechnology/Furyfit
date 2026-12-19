@@ -40,20 +40,34 @@ const FuryCloud=(()=>{
     "experience": "She helps clients learn each movement, build strength gradually and gain confidence as they work towards their own fitness goals."
   }
 ]
+ const profileInfo={
+  manikandan:{role:'Head Coach',highlights:'20+ bodybuilding competitions across India\nDistrict and national recognition\nCoached state and national medal winners in bodybuilding and powerlifting\nTraining in CFR, NASM and natural bodybuilding',expertise:'Physique development, fat loss, postnatal fitness, competition preparation and lifestyle coaching'},
+  'jothi-priya':{role:'Women’s Coach',highlights:'Two gold and two silver medals in national powerlifting\nOne year of coaching experience',expertise:'Women’s fitness, strength and conditioning, powerlifting, weight loss and muscle building'},
+  'christopher-raj':{role:'Senior Coach',expertise:'Personal training, corrective exercise, nutrition planning and competition preparation'}
+ }
  function prepareProfiles(db){
+  db.achievements??=[
+   {name:'National powerlifting medals',details:'Jothi Priya won two gold and two silver medals at national level.'},
+   {name:'State and national podiums',details:'Manikandan coached medal winners in bodybuilding and powerlifting.'}]
+  db.certifications??=[
+   {name:'NASM Essentials of Corrective Exercise',details:'Christopher Raj'},
+   {name:'CFR Nutrition and Supplement Course',details:'Christopher Raj'}]
+
   db.services??=db.packages.map(p=>({name:p.name,target:p.name}))
   if(!db.christopherAdded){
    const existing=db.trainers.find(t=>t.profile===christopher.profile||t.name.trim().toLowerCase()==='christopher raj')
    if(!existing)db.trainers.push({...christopher})
    else existing.photo ||= christopher.photo
   }
-  if(db.profilesManaged)return db
+  if(!db.profilesManaged){
   const normalize=s=>s.toLowerCase().replace(/[\s-]+/g,'')
   for(const coach of defaults){
    const match=db.trainers.find(x=>normalize(x.name)===normalize(coach.name))
    if(match)Object.assign(match,{...coach,...match,profile:coach.profile})
    else db.trainers.push({...coach})
   }
+  }
+  db.trainers=db.trainers.map(t=>({role:"Coach",...profileInfo[t.profile],...t}))
   return db
  }
  async function read(token){
@@ -63,7 +77,7 @@ const FuryCloud=(()=>{
  }
  async function save(token,db,kind,{item,index,upload}){
   const {revision,...content}=structuredClone(db)
-  if(!['services','trainers','gallery','memberships','packages'].includes(kind))throw Error('Unknown section')
+  if(!['achievements','certifications','services','trainers','gallery','memberships','packages'].includes(kind))throw Error('Unknown section')
   const rows=content[kind]
   if(index< -1||index>=rows.length||!Number.isInteger(index))throw Error('Invalid selection')
   if(kind==='packages'&&index>=0){
@@ -99,7 +113,7 @@ const FuryCloud=(()=>{
   if(!saved)throw Error('The site changed elsewhere. Refresh before editing again.')
   return {...saved.content,revision:saved.revision}
  }
- return {login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
+ return {prepareProfiles,login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
 })()
 if(typeof module!=='undefined')module.exports=FuryCloud
 

@@ -1,7 +1,7 @@
 /* ===== EDIT THESE ===== */
 const FURY={phone:"917845760207",phoneShow:"+91 78457 60207",email:"furylifestyle13@gmail.com",
-addr:"No 1/554, 2nd Floor, Mambakkam Main Road, Vengaivasal, Chennai 600100",
-hours:["Mon–Sat: 5 AM – 10 PM","Sun: 6 AM – 1 PM"],insta:"https://www.instagram.com/furyfitness.medavakkam",
+addr:"No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai 600100",
+hours:["Monday: 5 AM – 10 PM","Tuesday: 5 AM – 10 PM","Wednesday: 5 AM – 10 PM","Thursday: 5 AM – 10 PM","Friday: 5 AM – 10 PM","Saturday: 5 AM – 10 PM","Sunday: 6 AM – 1 PM"],insta:"https://www.instagram.com/furyfitness.medavakkam",
 maps:"https://maps.app.goo.gl/7aUAYMtLotZAYZSPA"};
 const wa=t=>`https://wa.me/${FURY.phone}?text=${encodeURIComponent(t)}`;
 const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Gallery","gallery.html"],["Contact","contact.html"]];
