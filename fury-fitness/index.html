@@ -45,7 +45,7 @@
 <link rel="icon" href="images/logo.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
 <style>
-/* Strength floor video hero */
+/* Full gym tour hero */
 .home .hero{background:#030101}
 .home .hero::after{display:none}
 .home .hero .hero-photos{position:absolute;inset:0;pointer-events:none}
@@ -200,7 +200,29 @@
 </style>
 </head><body class="fury-site home">
 <section class="hero"><div class="hero-photos" aria-hidden="true">
-  <video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" poster="images/tour-3125.jpg" src="videos/tour-3125.mp4"></video>
+  <video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" poster="images/tour-6883.jpg" src="videos/hero-tour.mp4"></video>
+<script>
+(()=>{
+ const player=document.currentScript.previousElementSibling
+ function useGallery(){
+  const clips=[6883,3125,3128]
+  let index=0
+  player.loop=false
+  function playClip(){
+   player.src='videos/tour-'+clips[index]+'.mp4'
+   player.play().catch(()=>{})
+  }
+  player.addEventListener('ended',()=>{
+   player.removeAttribute('poster')
+   index=(index+1)%clips.length
+   playClip()
+  })
+  playClip()
+ }
+ if(player.error)useGallery()
+ else player.addEventListener('error',useGallery,{once:true})
+})()
+</script>
 </div>
 <div class="wrap">
 <div class="hero-location">Fury Fitness <span>/</span> Medavakkam</div>
