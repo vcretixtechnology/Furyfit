@@ -26,8 +26,8 @@ function coachId(x,i){
 function portraits(x){
  const list=(x.photos||[x.photo]).filter(Boolean).slice(0,4)
  if(!list.length)return ''
- const slides=list.map((src,i)=>'<a href="'+safePhoto(src)+'" target="_blank" rel="noopener" '+(i?'hidden':'')+'><img class="program-photo" loading="lazy" src="'+safePhoto(src)+'" alt="'+esc(x.name)+' photo '+(i+1)+'" style="position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center"></a>').join('')
- return '<div class="portraits"><div style="position:relative;width:100%;aspect-ratio:4/5;max-height:480px;background:#111;border-radius:10px;overflow:hidden">'+slides+'</div></div>'
+ const slides=list.map((src,i)=>'<a href="'+safePhoto(src)+'" target="_blank" rel="noopener" '+(i?'hidden':'')+'><img class="program-photo" loading="lazy" src="'+safePhoto(src)+'" alt="'+esc(x.name)+' photo '+(i+1)+'" style="position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 20%;border:0;padding:0;border-radius:0"></a>').join('')
+ return '<div class="portraits"><div style="position:relative;width:100%;aspect-ratio:4/5;max-height:480px;border-radius:10px;overflow:hidden">'+slides+'</div></div>'
 }
 function startSlides(){
  document.querySelectorAll('.portraits').forEach(box=>{
