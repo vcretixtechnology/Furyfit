@@ -35,8 +35,31 @@ let seen=false;try{seen=!!sessionStorage.getItem("fury_intro_wings_v1")}catch(e)
 const ld=document.getElementById("loader");
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const introTargets=document.querySelectorAll('.hero-location,.hero .wrap > p,.hero .cta,.hero .badges,body > .page-h:not(.artwork) h1,body > .page-h p,.feature article:first-of-type .page-h :is(.label,h1,.roles,.btn)');
+function forwardHero(){
+  const title=document.querySelector('.crest h1')
+  const mark=document.querySelector('.crest .hero-mark')
+  if(!title || !mark || !mark.animate)return
+  const words=Array.from(title.childNodes).map(node=>{
+    if(node.nodeType===1)return node
+    const word=document.createElement('span')
+    word.style.color='inherit'
+    word.textContent=node.textContent.trim()
+    return word
+  })
+  title.replaceChildren(...words.flatMap((word,i)=>i?[' ',word]:[word]))
+  const effects=[mark,...words].map((el,i)=>{
+    if(i)el.style.display='inline-block'
+    return el.animate([
+      {transform:'perspective(750px) translateZ(-360px) translateY(16px)',opacity:0},
+      {transform:'perspective(750px) translateZ(12px)',opacity:1,offset:.74},
+      {transform:'perspective(750px) translateZ(0)',opacity:1}
+    ],{duration:i?620:760,delay:i?120+i*135:0,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'})
+  })
+  motionPreference.addEventListener('change',()=>effects.forEach(a=>a.cancel()),{once:true})
+}
 function enterPage(){
   if(!motionPreference.matches && scrollY<=80){
+    forwardHero()
     document.querySelector('.hero-title')?.classList.add('arriving');
   }
   if(!window.anime || motionPreference.matches || scrollY>80 || !introTargets.length) return;
@@ -46,7 +69,7 @@ function enterPage(){
   });
   const entrance=anime({
     targets:introTargets,translateY:[22,0],opacity:[0,1],
-    easing:'easeOutCubic',duration:560,delay:(el,i)=>el.closest(".hero") && i ? 440+i*75 : i*75,complete:finish
+    easing:'easeOutCubic',duration:560,delay:(el,i)=>el.closest(".crest") ? 650+i*95 : i*75,complete:finish
   });
   motionPreference.addEventListener('change',()=>{
     entrance.pause();
