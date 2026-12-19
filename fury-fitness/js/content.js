@@ -30,7 +30,7 @@ function trainer(x,i){
  (x.expertise?'<p><b>Specialities</b><br>'+esc(x.expertise)+'</p>':'')+cta(x,'Enquire')+'</div></article>'
 }
 function honours(rows=[]){
- return rows.map(x=>'<li><strong>'+esc(x.name)+'</strong><p>'+esc(x.details)+'</p></li>').join('')
+ return rows.map(x=>'<li>'+(x.photo?'<a href="'+safePhoto(x.photo)+'" target="_blank" rel="noopener" aria-label="View full image for '+esc(x.name)+'"><img src="'+safePhoto(x.photo)+'" alt="'+esc(x.name)+'" loading="lazy" style="display:block;width:100%;max-height:380px;object-fit:contain;border-radius:10px;margin-bottom:14px;background:#101010"></a>':'')+'<strong>'+esc(x.name)+'</strong><p>'+esc(x.details)+'</p></li>').join('')
 }
 function getBlocks(db){
  const blocks={
