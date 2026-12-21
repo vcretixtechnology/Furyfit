@@ -39,19 +39,10 @@
   const slides=Array.from(card.querySelectorAll('img,video'))
   if(slides.length<2)continue
   const label=card.querySelector('figcaption').textContent
-  const controls=document.createElement('div')
-  controls.className='slide-controls'
-  card.append(controls)
+  card.tabIndex=0
+  card.setAttribute('role','button')
+  card.style.cursor='pointer'
   let index=0,playing=!reduced.matches,visible=!window.IntersectionObserver,timer
-  function button(icon,name,action){
-   const el=document.createElement('button')
-   el.type='button'
-   el.textContent=icon
-   el.setAttribute('aria-label',name+' '+label+' slideshow')
-   el.onclick=action
-   controls.append(el)
-   return el
-  }
   function show(delta=0){
    clearTimeout(timer)
    index=(index+delta+slides.length)%slides.length
@@ -65,13 +56,16 @@
      else slide.pause()
     }
    })
-   toggle.textContent=playing?'Ⅱ':'▶'
-   toggle.setAttribute('aria-label',(playing?'Pause ':'Play ')+label+' slideshow')
+   card.setAttribute('aria-label',(playing?'Pause ':'Play ')+label+' slideshow')
    if(run)timer=setTimeout(()=>show(1),3000)
   }
-  button('‹','Previous',()=>{playing=false;show(-1)})
-  const toggle=button('','Play',()=>{playing=!playing;show()})
-  button('›','Next',()=>{playing=false;show(1)})
+  card.addEventListener('click',()=>{playing=!playing;show()})
+  card.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){
+    event.preventDefault()
+    if(!event.repeat)card.click()
+   }
+  })
   document.addEventListener('visibilitychange',()=>show())
   if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting
