@@ -184,6 +184,14 @@ body.fury-site.home .hero.crest .brand-lockup h1{
   .fury-site .band h2,
   .fury-site .visit-copy h2{font-size:clamp(32px,9vw,42px)}
 }
+#podium figure{aspect-ratio:1;margin:0}
+#podium figure>img,#podium figure>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+#podium figure>img:first-child:not([data-active]),#podium figure>[data-active="true"]{opacity:1}
+#podium figcaption{left:0;pointer-events:none}
+#podium .slide-controls{position:absolute;right:10px;top:10px;display:flex;border-radius:22px;background:#000b}
+#podium button{background:transparent;border:0;color:#fff;cursor:pointer;width:38px;height:38px;font:700 18px Arial;padding:0;border-radius:50%}
+#podium button:hover,#podium button:focus-visible{color:#ffda55;outline:2px solid #ffda55}
+@media(prefers-reduced-motion:reduce){#podium figure>img,#podium figure>video{transition:none}}
 </style><style>
 #ask-fury {display:grid;gap:12px;max-width:420px}
 #ask-fury label{font-weight:700}
@@ -227,9 +235,12 @@ body.fury-site.home .hero.crest .brand-lockup h1{
 <p>Parking is on the ground floor. The gym entrance is on the second floor. <a href="https://www.google.com/maps?cid=5124165849166299065">View the gym on Google Maps ↗</a></p></details>
 </div></div></section>
 <section id="reviews" class="slate"><div class="wrap"><div class="sec-h"><h2>Fury Fitness <span class="gold">highlights</span></h2></div><div id="podium" aria-label="highlights"><div id="podium-track">
-<figure><img loading="lazy" src="media/hyrox/7181.webp" alt="Battle ropes, kettlebells and a weighted bag on the training turf"><figcaption>HYROX</figcaption></figure>
-<figure><img loading="lazy" src="images/podium/11.webp" alt="Bodybuilder receiving a trophy on stage"><figcaption>Bodybuilding</figcaption></figure>
-<figure><img loading="lazy" src="images/member-transformation.webp" alt="Fury Fitness member transformation"><figcaption>Transformation</figcaption></figure>
+<figure><img loading="lazy" src="media/hyrox/7181.webp" alt="Battle ropes, kettlebells and a weighted bag on the training turf"><img loading="lazy" src="media/hyrox/7184.webp" alt="Kettlebells and ropes">
+<img loading="lazy" src="media/hyrox/7214.webp" alt="HYROX training lane">
+<video muted playsinline loop preload="none" poster="media/hyrox/7215-sm.webp" src="media/hyrox/7215.mp4" aria-label="HYROX training area"></video>
+<figcaption>HYROX</figcaption></figure>
+<figure><img loading="lazy" src="images/podium/11.webp" alt="Bodybuilder receiving a trophy on stage"><img loading="lazy" src="images/podium/13.webp" alt="Bodybuilding competitors and coaches with trophies"><figcaption>Bodybuilding</figcaption></figure>
+<figure><img loading="lazy" src="images/member-transformation.webp" alt="Fury Fitness member transformation"><img loading="lazy" src="media/coaching/7230.webp" alt="Trainer checking deadlift form"><img loading="lazy" src="media/coaching/7257.webp" alt="Trainer demonstrating a cable grip"><figcaption>Transformation</figcaption></figure>
 </div></div>
 <div class="section-row"><div class="sec-h"><h2>Top <span class="gold">Google reviews</span></h2>
 <p>Fury Fitness, Medavakkam &middot; 4.7 out of 5 from 142 Google reviews as of December 2026</p></div>
@@ -283,4 +294,4 @@ body.fury-site.home .hero.crest .brand-lockup h1{
 
 <div class="visit-copy"><h2>Visit <span class="gold">Fury Fitness</span></h2><p style="color:var(--mut);margin-bottom:26px">No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai 600100</p><div class="visit-actions"><a class="btn fill" href="contact.html">Contact us</a><a class="btn" href="gallery.html">View gallery</a></div></div>
 
-</section><script src="js/anime.min.js"></script><script src="js/main.js"></script><script src="js/cloud.js"></script><script src="js/home.js?v=highlights3"></script><script src="js/content.js"></script></body></html>
+</section><script src="js/anime.min.js"></script><script src="js/main.js"></script><script src="js/cloud.js"></script><script src="js/home.js?v=slides4"></script><script src="js/content.js"></script></body></html>
