@@ -21,6 +21,7 @@ function program(x){
  return '<article class="card pk rv"><div class="'+(x.photo?'program-intro':'')+'">'+photo(x)+'<div><div class="tgs">'+(x.tag?'<small class="tg">'+esc(x.tag)+'</small>':'')+'</div><h3>'+esc(x.name)+'</h3></div></div><ul>'+(x.details||'').split('\n').filter(Boolean).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><div class="enquiries">'+actions+'</div></article>'
 }
 function coachId(x,i){
+ if(x.name?.trim().toUpperCase()==='J. DAVID')return 'j-david'
  return ['manikandan','jothi-priya','christopher-raj'].includes(x.profile)?x.profile:'trainer-'+i
 }
 function portraits(x){

@@ -7,10 +7,10 @@
   let visible, current;
 
   function filter() {
-    const [area, kind] = [...root.querySelectorAll('[aria-pressed=true]')].map(b => b.textContent);
+    const area = root.querySelector('.filters [aria-pressed=true]').textContent;
     visible = shots.filter(card => {
       const name = card.closest('.zone').querySelector('h2').textContent;
-      card.hidden = (area !== 'All areas' && area !== name) || (kind !== 'All' && kind !== card.dataset.kind);
+      card.hidden = area !== 'All areas' && area !== name;
       return !card.hidden;
     });
     root.querySelectorAll('.zone').forEach(zone => {
@@ -66,6 +66,7 @@
     const uploaded = /^https:\/\/ykhlxlquougnxmmwlkhx\.supabase\.co\/storage\/v1\/object\/public\/fury-media\/[\w-]+\.jpg$/;
     const groups = new Map(zones.map(zone => [zone.querySelector('h2').textContent, document.createDocumentFragment()]));
     for (const item of detail) {
+      if (item.area === 'Transformation') continue;
       if (!localImage.test(item.photo) && !uploaded.test(item.photo)) continue;
       if (item.video && !/^media\/[\w/-]+\.mp4$/.test(item.video)) continue;
       const card = template.cloneNode(true);
