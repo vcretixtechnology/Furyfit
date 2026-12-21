@@ -1,6 +1,6 @@
 # Fury Fitness photography
 
-Illustrative Pexels photos selected using Indian subject descriptions or shoot locations in India. Cycling shows equipment only. Boxing frames the glove and heavy bag. The gym gallery uses local footage.
+Illustrative Pexels photos selected using Indian subject descriptions or shoot locations in India. Cycling shows equipment only. Boxing frames the glove and heavy bag.
 
 - [wellness.jpg](https://www.pexels.com/photo/woman-sitting-while-doing-yoga-7351823/)
 - [active-men.jpg](https://www.pexels.com/photo/man-working-out-13278075/)

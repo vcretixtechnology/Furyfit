@@ -70,9 +70,6 @@ function getBlocks(db){
  certifications:honours(db.certifications)
 
  }
- for(const key of ['racks','cardio','weights','strength','cables','entry']){
- blocks[key]=db.gallery.filter(x=>x.category===key).map(x=>'<a href="'+safePhoto(x.photo)+'"><img src="'+safePhoto(x.photo)+'" alt="'+esc(x.name)+'" loading="lazy"></a>').join('\n')
- }
  return blocks
 }
 async function refresh(){

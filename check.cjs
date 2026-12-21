@@ -5,7 +5,7 @@ proc.stdout.once('data',async b=>{
 try{
  const {origin}=new URL(b.toString().trim().split('\n').pop())
  const get=async file=>{const r=await fetch(origin+'/'+file);assert.equal(r.status,200,file);return r.text()}
- for(const page of ['index','gallery','contact','memberships','packages','trainers','about','admin']){
+ for(const page of ['index','contact','memberships','packages','trainers','about','admin']){
  const html=await get(page+'.html')
  assert(html.includes('js/cloud.js'))
  for(const [,link] of html.split('<script>')[0].matchAll(/(?:src|href|poster)="([^"]+)"/g))if(!/^(https?:|#|tel:|mailto:)/.test(link)){
@@ -21,13 +21,12 @@ try{
  const script=await get('js/content.js')
  const render=new Function(script.slice(script.indexOf('const memberPhotos'),script.indexOf('async function refresh'))+';return getBlocks')()
  const db=await require('./fury-fitness/js/cloud.js').read()
- console.log('Cloud photos',db.gallery.filter(x=>x.photo.startsWith('https')).length); const blocks=render(db)
+ const blocks=render(db)
  const visible=db.packages
  assert.equal(blocks.count,visible.length)
  assert.deepEqual(blocks.serviceNames,visible.map(x=>x.name))
  assert.doesNotMatch(blocks.cards+blocks.packages+blocks.options,/member-mom/i)
- assert.equal(['racks','cardio','weights','strength','cables','entry'].reduce((sum,k)=>sum+(blocks[k].match(/<img /g)||[]).length,0),db.gallery.length)
- console.log('Local pages, assets, admin isolation and cloud rendering passed',db.revision,db.gallery.length,db.memberships.length,db.packages.length)
+ console.log('Local pages, assets, admin isolation and cloud rendering passed',db.revision,db.memberships.length,db.packages.length)
 }finally{proc.kill()}
 })
 

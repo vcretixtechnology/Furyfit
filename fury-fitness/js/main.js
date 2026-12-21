@@ -4,7 +4,7 @@ addr:"No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai
 hours:["Monday: 5 AM – 10 PM","Tuesday: 5 AM – 10 PM","Wednesday: 5 AM – 10 PM","Thursday: 5 AM – 10 PM","Friday: 5 AM – 10 PM","Saturday: 5 AM – 10 PM","Sunday: 6 AM – 1 PM"],insta:"https://www.instagram.com/furyfitness.medavakkam",
 maps:"https://maps.app.goo.gl/7aUAYMtLotZAYZSPA"};
 const wa=t=>`https://wa.me/${FURY.phone}?text=${encodeURIComponent(t)}`;
-const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Gallery","gallery.html"],["Contact","contact.html"]];
+const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Contact","contact.html"]];
 const cur=location.pathname.split("/").pop()||"index.html";
 document.body.insertAdjacentHTML("afterbegin",`<div id="loader" aria-hidden="true"><div class="ld"><svg class="gold-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="48" pathLength="100" /></svg><img src="images/logo-full.png" alt="Fury Fitness" fetchpriority="high"></div></div>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="images/logo.webp" alt="Fury Fitness logo"><span>FURY FITNESS</span></a>
@@ -16,7 +16,6 @@ const footerPaths={
   "Memberships": "M2 5h20v14H2zM2 10h20M6 15h4",
   "Packages": "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4",
   "About": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.4",
-  "Gallery": "M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
   "Contact": "M3 4h18v13H9l-6 4zM7 9h10M7 13h6",
   "Instagram": "M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17.5 6.5v.3",
   "pin": "M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -156,7 +155,7 @@ document.querySelectorAll(".ph img,.avatar img").forEach(i=>i.onerror=()=>i.remo
 // Use the edge each item crossed, so direction works for both scrolling and keyboard jumps.
 const revealSelector = [
   '.rv','.feedback article','.feature ol li','.faq-list details','.visit-copy',
-  '.about-floor','.gym-gallery a','.visit-pair','.closing','.page-h .coach-name',
+  '.about-floor','.closing','.page-h .coach-name',
   '.section-row .sec-h','.feature section h2','.tour-clips video','.info',
   '.workout','.programs .card','.price','.section-actions','.review-links'
 ].join(',');

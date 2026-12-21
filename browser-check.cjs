@@ -13,7 +13,7 @@ window.fetch=async(url,o={})=>{
 async function test(){
  const log=s=>{document.querySelector('pre').textContent+=s+'\n';fetch('/result',{method:'POST',body:s})}
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
- for(const width of [390,1366,320,768,1024])for(const page of ['index','memberships','packages','trainers','gallery','about','contact','admin']){
+ for(const width of [390,1366,320,768,1024])for(const page of ['index','memberships','packages','trainers','about','contact','admin']){
  const frame=document.querySelector('iframe');frame.width=width
  try{
  await new Promise(resolve=>{frame.onload=resolve;frame.src='/'+page+'.html'})
@@ -31,7 +31,6 @@ async function test(){
  await Promise.all(all('img[src]').map(i=>i.decode().catch(()=>{throw Error(i.src)})))
  }
  if(page==='index'){ok(all('.showcase img').length===2&&all('.programs a').length===8,'slides/cards');if(width===390){await wait(4600);ok(q('.trio.active'),'rotation')}}
- if(page==='gallery'){ok(all('.gym-gallery a').length===30&&all('video').length===3,'media');click('.gym-gallery a');ok(q('dialog').open,'open');click('[data-step="-1"]');ok(q('output').textContent.startsWith('30 /'),'wrap');click('[data-close]');ok(!q('dialog').open,'close')}
  if(page==='contact'){ok(q('#a2 a')&&all('option').length===10&&!q('form').checkValidity(),'contact form')}
  if(page==='memberships')ok(all('.price').length===7,'plans')
  if(page==='packages')ok(all('.pk').length===8,'packages')
@@ -40,10 +39,9 @@ async function test(){
  if(page==='admin'){
  if(q('#dashboard').hidden){fill('[name=email]','demo@example.org');fill('[name=password]','demo');q('#signin').requestSubmit();await wait(50)}
  ok(!q('#dashboard').hidden,'login');layout()
- for(const k of ['trainers','memberships','packages','gallery']){
+ for(const k of ['trainers','memberships','packages']){
  click('[data-tab='+k+']');layout();let count=all('.record').length;click('#add');fill('[name=name]','Test')
  if(k==='trainers'){ok(!q('#rates')&&!q('[name=discount]'),'trainer rates');fill('[name=specialty]','Coach')}
- if(k==='gallery'){const dt=new win.DataTransfer();const blob=await (await fetch('/images/logo.png')).blob();dt.items.add(new win.File([blob],'photo.png',{type:'image/png'}));q('#file').files=dt.files;q('#file').dispatchEvent(new win.Event('change'));await wait(150)}
  if(q('#rates')){fill('[name=list]','1000');fill('[name=discount]','15');ok(q('output').textContent.includes('850'),'discount');if(k==='packages'){click('.range-toggle');fill('[name=max]','500');ok(!q('#form').checkValidity(),'range validation');fill('[name=max]','2000');ok(q('output').textContent.includes('1,700'),'range')}}
  ok(q('#editor').scrollWidth<=q('#editor').clientWidth+1,k+' dialog overflow')
  q('#form').requestSubmit();await wait(60);ok(all('.record').length===count+1,k+' save '+q('#error').textContent)

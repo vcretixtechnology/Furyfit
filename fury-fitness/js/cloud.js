@@ -53,6 +53,7 @@ const FuryCloud=(()=>{
    {name:'NASM Essentials of Corrective Exercise',details:'Christopher Raj'},
    {name:'CFR Nutrition and Supplement Course',details:'Christopher Raj'}]
 
+  delete db.gallery
   db.services??=db.packages.map(p=>({name:p.name,target:p.name}))
   if(!db.christopherAdded){
    const existing=db.trainers.find(t=>t.profile===christopher.profile||t.name.trim().toLowerCase()==='christopher raj')
@@ -77,7 +78,7 @@ const FuryCloud=(()=>{
  }
  async function save(token,db,kind,{item,index,upload}){
   const {revision,...content}=structuredClone(db)
-  if(!['achievements','certifications','services','trainers','gallery','memberships','packages'].includes(kind))throw Error('Unknown section')
+  if(!['achievements','certifications','services','trainers','memberships','packages'].includes(kind))throw Error('Unknown section')
   const rows=content[kind]
   if(index< -1||index>=rows.length||!Number.isInteger(index))throw Error('Invalid selection')
   if(kind==='packages'&&index>=0){
@@ -108,7 +109,6 @@ const FuryCloud=(()=>{
     item.photos=saved
     item.photo=saved[0]||''
    }else if(upload)item.photo=await storePhoto(upload)
-   if(kind==='gallery'&&!item.photo)throw Error('Select a photo.')
    if(index===-1)rows.push(item)
    else rows[index]=item
   }else if(index>=0)rows.splice(index,1)

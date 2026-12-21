@@ -4,7 +4,7 @@ const getBlocks=require('../fury-fitness/js/content.js')
 function render(db){
  const blocks=getBlocks(db)
  const files={}
- for(const page of ['index','memberships','packages','contact','gallery','trainers','js/main']){
+ for(const page of ['index','memberships','packages','contact','trainers','js/main']){
  const file=path.join(root,page+(page==='js/main'?'.js':'.html'))
  files[file]=fs.readFileSync(file,'utf8').replace(/<!--start-(\w+)-->[\s\S]*?<!--end-\1-->/g,(_,k)=>'<!--start-'+k+'-->'+(blocks[k]??'')+'<!--end-'+k+'-->')
  }
