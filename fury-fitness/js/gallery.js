@@ -20,7 +20,7 @@
     const videos = visible.length - photos;
     root.querySelector('#results').textContent = visible.length
       ? [photos && photos + (photos === 1 ? ' photo' : ' photos'), videos && videos + (videos === 1 ? ' video' : ' videos')].filter(Boolean).join(' · ')
-      : 'No videos in this category. Select Photos to see the equipment.';
+      : 'No matching gallery items.';
   }
   root.querySelectorAll('.filters button').forEach(button => {
     button.onclick = () => {
@@ -57,28 +57,42 @@
     show(visible.indexOf(card));
   });
   document.addEventListener('fury-gallery', ({detail}) => {
-    if (!detail?.length) return;
+    if (!Array.isArray(detail)) return;
     const zones = [...root.querySelectorAll('.zone')];
-    const selected = visible[current];
+    const template = shots.find(card => card.dataset.kind === 'Photos');
+    if (!template) return;
+    const selected = visible[current]?.href;
+    const localImage = /^media\/[\w/-]+\.webp$/;
+    const uploaded = /^https:\/\/ykhlxlquougnxmmwlkhx\.supabase\.co\/storage\/v1\/object\/public\/fury-media\/[\w-]+\.jpg$/;
+    const groups = new Map(zones.map(zone => [zone.querySelector('h2').textContent, document.createDocumentFragment()]));
     for (const item of detail) {
-      if (!item.photo?.startsWith('https://')) continue;
-      const zone = zones.find(el => el.querySelector('h2').textContent === item.area)
-        || zones.find(el => el.querySelector('h2').textContent === 'Gym spaces');
-      const card = root.querySelector('.shot[data-kind="Photos"]').cloneNode(true);
-      card.href = item.photo;
+      if (!localImage.test(item.photo) && !uploaded.test(item.photo)) continue;
+      if (item.video && !/^media\/[\w/-]+\.mp4$/.test(item.video)) continue;
+      const card = template.cloneNode(true);
+      card.hidden = false;
+      card.dataset.kind = item.video ? 'Videos' : 'Photos';
+      card.href = item.video || item.photo;
       const img = card.querySelector('img');
       img.removeAttribute('style');
-      img.src = item.photo;
+      img.src = localImage.test(item.thumb) ? item.thumb : item.photo;
+      img.alt = '';
+      if (item.video) {
+        const play = document.createElement('span');
+        play.className = 'play';
+        play.textContent = '▶ Video';
+        img.after(play);
+      }
       card.querySelector('strong').textContent = item.name;
       card.querySelector('.note').textContent = item.details;
-      zone.querySelector('.shots').prepend(card);
+      (groups.get(item.area) || groups.get('Gym spaces')).append(card);
     }
+    for (const zone of zones) zone.querySelector('.shots').replaceChildren(groups.get(zone.querySelector('h2').textContent));
     shots.splice(0, shots.length, ...root.querySelectorAll('.shot'));
     filter();
     if (dialog.open) {
-      current = visible.indexOf(selected);
-      dialog.querySelector('#position').textContent = (current + 1) + ' / ' + visible.length;
-      next.disabled = prev.disabled = visible.length === 1;
+      const position = visible.findIndex(card => card.href === selected);
+      if (position < 0) dialog.close();
+      else show(position);
     }
   });
   close.onclick = () => dialog.close();

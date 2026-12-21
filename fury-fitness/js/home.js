@@ -14,6 +14,7 @@
  const grid=document.querySelector('.feedback')
  const template=grid.querySelector('article')
  document.addEventListener('fury-reviews',({detail})=>{
+  grid.replaceChildren()
   for(const review of detail){
    const card=template.cloneNode(true)
    card.className=''
@@ -28,7 +29,7 @@
    stars.setAttribute('aria-label',score+' out of 5 stars')
    card.querySelector('blockquote').textContent='“'+review.details+'”'
    card.querySelector('small span').textContent=review.topic
-   grid.prepend(card)
+   grid.append(card)
   }
  })
 })()

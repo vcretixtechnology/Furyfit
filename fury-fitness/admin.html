@@ -88,9 +88,9 @@ function render(msg=''){
  $('title').textContent=sectionTitle(kind)
  $('add').hidden=false
  $('add').textContent='+ Add '+kinds[kind].toLowerCase()
- $('status').textContent=msg||(kind==='galleryImages'?'Manage photos uploaded here. The original website collection stays in the gallery.':'')
+ $('status').textContent=msg||(kind==='galleryImages'?'Add photos or edit and remove gallery photos and videos. Changes appear on the Gallery page after refresh.':'')
  $('syncProfiles').hidden=!!db.profilesManaged&&!!db.christopherAdded||kind!=='trainers'
- $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications','galleryImages','googleReviews'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
+ $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3>'+(kind==='galleryImages'?'<small>'+esc(x.area)+(x.video?' · Video':' · Photo')+'</small>':'')+'<p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications','galleryImages','googleReviews'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
@@ -209,6 +209,11 @@ function openForm(i){
    $('fields').append(label)
    $('fields').querySelector('textarea').required=true
    $('file').required=!x.photo
+   if(x.video){
+    $('file').closest('label').hidden=true
+    $('file').closest('label').style.display='none'
+    $('removePhoto').hidden=true
+   }
    $('save').textContent='Save to Gallery'
   }else $('save').textContent='Save to About'
   $('editor').showModal()
@@ -299,6 +304,7 @@ $('form').onsubmit=async e=>{
  e.preventDefault()
  const item={...db[kind][index],...Object.fromEntries(new FormData(e.target))}
  if($('save').disabled)return
+ if(kind==='galleryImages'&&upload)delete item.thumb
  if(kind==='trainers')item.photos=Array.from($('shots').querySelectorAll('img'),img=>img.getAttribute('src'))
  if($('removePhoto')&&$('preview').hidden)item.photo=''
  if(kind==='memberships'){item.trial=e.target.elements.trial.checked;item.best=e.target.elements.best.checked}
