@@ -129,6 +129,25 @@ const FuryCloud=(()=>{
   }else if(index>=0)rows.splice(index,1)
   return commit(token,{...content,revision})
  }
+ async function replaceTransformations(token,db,files){
+  if(files.length!==2)throw Error('Choose exactly two photos.')
+  const transformationPhotos=[]
+  for(const file of files){
+   const image=await createImageBitmap(file)
+   const canvas=document.createElement('canvas')
+   const scale=Math.min(1,1920/Math.max(image.width,image.height))
+   canvas.width=Math.round(image.width*scale)
+   canvas.height=Math.round(image.height*scale)
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+   image.close()
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95))
+   if(!blob)throw Error('Could not process photo.')
+   const path='fury-media/'+crypto.randomUUID()+'.jpg'
+   await call('/storage/v1/object/'+path,token,'POST',blob,{'Content-Type':'image/jpeg'})
+   transformationPhotos.push(host+'/storage/v1/object/public/'+path)
+  }
+  return commit(token,{...db,transformationPhotos})
+ }
  async function commit(token,db){
   const {revision,...content}=db
   content.profilesManaged=true
@@ -137,7 +156,7 @@ const FuryCloud=(()=>{
   if(!saved)throw Error('The site changed elsewhere. Refresh before editing again.')
   return {...saved.content,revision:saved.revision}
  }
- return {prepareProfiles,login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
+ return {replaceTransformations,prepareProfiles,login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
 })()
 if(typeof module!=='undefined')module.exports=FuryCloud
 

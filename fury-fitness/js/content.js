@@ -74,6 +74,10 @@ function getBlocks(db){
 }
 async function refresh(){
  const db=await FuryCloud.read()
+ if(Array.isArray(db.transformationPhotos)&&db.transformationPhotos.length===2){
+  const photos=db.transformationPhotos.map(safePhoto)
+  if(photos.every(src=>src.startsWith('https://')))document.dispatchEvent(new CustomEvent('fury-transformations',{detail:photos}))
+ }
  if(db.galleryManaged) document.dispatchEvent(new CustomEvent('fury-gallery',{detail:db.galleryImages}))
  if(db.reviewsManaged) document.dispatchEvent(new CustomEvent('fury-reviews',{detail:db.googleReviews||[]}))
  const blocks=getBlocks(db)
