@@ -144,7 +144,7 @@
 
 /* Hero title: same font family, stays the largest */
 .fury-site .hero h1{font-family:var(--font-head)}
-.home .crest .hero-mark{width:min(84vw,clamp(290px,40svh,420px));height:auto;clip-path:none;translate:-6.8% 0;filter:none;margin:0 auto 12px}
+.home .crest .hero-mark{--mark:min(99vw,clamp(350px,50svh,530px));width:var(--mark);height:auto;clip-path:inset(0 0 25.4%);position:relative;left:50%;translate:-56.8% 0;max-width:none;filter:none;margin:0 0 calc(24px - var(--mark) * .19)}
 body.fury-site.home .hero.crest h1{font-size:clamp(26px,5.85vw,86px);color:#ffda42;text-shadow:0 0 8px #ffcf3266,0 0 22px #ffb70055,0 0 40px #ffae0026}
 body.fury-site.home .hero.crest h1 span{color:inherit}
 
