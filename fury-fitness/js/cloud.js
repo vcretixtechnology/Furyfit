@@ -19,7 +19,7 @@ const FuryCloud=(()=>{
  const christopher={
   "profile": "christopher-raj",
   "name": "Christopher Raj",
-  "photo": "images/christopher-raj.jpg",
+  "photo": "images/christopher-raj-grey.png",
   "specialty": "Personal Trainer | State-level Physique Competitor",
   "details": "Christopher coaches clients in Chennai and online. He builds workout and nutrition plans around your goals, schedule and equipment, with regular check-ins to track fat loss, muscle gain and strength. He also prepares athletes for state-level bodybuilding competitions.",
   "experience": "One year of coaching experience\nTwo state-level Men's Physique competitions\nNASM Essentials of Corrective Exercise\nCFR Nutrition and Supplement Course"
