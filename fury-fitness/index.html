@@ -144,7 +144,7 @@
 
 /* Hero title: same font family, stays the largest */
 .fury-site .hero h1{font-family:var(--font-head)}
-.home .crest .hero-mark{--mark:min(99vw,clamp(350px,50svh,530px));width:var(--mark);height:auto;clip-path:inset(0 0 25.4%);position:relative;left:50%;translate:-56.8% 0;max-width:none;filter:none;margin:0 0 calc(24px - var(--mark) * .19)}
+.home .crest .hero-mark{--mark:min(99vw,clamp(350px,50svh,530px));width:var(--mark);height:auto;clip-path:inset(0 0 25.4%);align-self:center;translate:none;max-width:none;filter:none;margin:0 0 calc(24px - var(--mark) * .19)}
 body.fury-site.home .hero.crest h1{font-size:clamp(21px,4.7vw,66px);color:#ffda42;text-shadow:0 0 8px #ffcf3266,0 0 22px #ffb70055,0 0 40px #ffae0026}
 body.fury-site.home .hero.crest h1 span{color:inherit}
 
@@ -179,16 +179,17 @@ body.fury-site.home .hero.crest h1 span{color:inherit}
 #podium{margin:26px 0 58px}
 #podium-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 #podium figure{position:relative;border-radius:12px;overflow:hidden;background:#090909}
-#podium figure:nth-child(n+4){display:none}
-#podium img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 32%}
-#podium figcaption{position:absolute;bottom:0;width:100%;padding:52px 18px 18px;background:linear-gradient(transparent,#000e);font:700 23px var(--hd);color:#ffda55;text-transform:uppercase}
-.podium-tools{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}
-.podium-tools button{border:1px solid #555;background:#101010;color:white;font:700 16px var(--bd);border-radius:6px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer}
-.podium-tools button:hover{border-color:#ffda55}
+
+@media(max-width:760px){#podium-track{grid-template-columns:1fr;max-width:460px;margin:auto}}
+#podium img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 32%}
+#podium figcaption{position:absolute;bottom:0;width:100%;padding:52px 18px 18px;background:linear-gradient(transparent,#000e);font:700 clamp(18px,2.1vw,23px) var(--hd);color:#ffda55;text-transform:uppercase}
+
+
+
 .feedback article{overflow-wrap:anywhere}
 .feedback blockquote{white-space:pre-line}
-@media(max-width:960px){#podium-track{grid-template-columns:1fr 1fr}#podium figure:nth-child(3){display:none}}
-@media(max-width:620px){#podium-track{grid-template-columns:1fr}#podium figure:nth-child(2){display:none}}
+
+
 </style></head><body class="fury-site home">
 <section class="hero crest"><div class="wrap"><img class="hero-mark" src="images/logo-full.png" width="900" height="678" alt="Fury Fitness" fetchpriority="high"><h1>Train. <span>Transform.</span> Thrive.</h1><p>Train at Fury Fitness in Vengaivasal, Medavakkam on Mambakkam Main Road. Start with a trial pass or choose a membership.</p>
 <div class="cta"><button type="button" class="btn fill" data-join aria-haspopup="dialog">Join now</button><a class="btn" href="packages.html">View packages</a></div>
@@ -212,12 +213,11 @@ body.fury-site.home .hero.crest h1 span{color:inherit}
 <details name="visit"><summary>Where can I park or find the entrance?</summary>
 <p>Parking is on the ground floor. The gym entrance is on the second floor. <a href="https://www.google.com/maps?cid=5124165849166299065">View the gym on Google Maps ↗</a></p></details>
 </div></div></section>
-<section id="reviews" class="slate"><div class="wrap"><div class="sec-h"><h2>Fury Fitness <span class="gold">competition highlights</span></h2></div><div id="podium" aria-label="Competition highlights"><div id="podium-track">
-<figure><img loading="lazy" src="images/podium/15.webp" alt="Two medallists with their coach"><figcaption>Team Fury</figcaption></figure>
-<figure><img loading="lazy" src="images/podium/12.webp" alt="Powerlifter with medals and coach holding a certificate"><figcaption>Powerlifting nationals</figcaption></figure>
-<figure><img loading="lazy" src="images/podium/11.webp" alt="Bodybuilder receiving a trophy and certificate on stage"><figcaption>On stage</figcaption></figure>
-<figure><img loading="lazy" src="images/podium/13.webp" alt="Competitors holding trophies alongside their team"><figcaption>Bodybuilding awards</figcaption></figure>
-</div><div class="podium-tools"><button id="prev-photo" aria-label="Previous photo">←</button><button id="rotate">Pause</button><button id="next-photo" aria-label="Next photo">→</button></div></div>
+<section id="reviews" class="slate"><div class="wrap"><div class="sec-h"><h2>Fury Fitness <span class="gold">highlights</span></h2></div><div id="podium" aria-label="highlights"><div id="podium-track">
+<figure><img loading="lazy" src="media/hyrox/7181.webp" alt="Battle ropes, kettlebells and a weighted bag on the training turf"><figcaption>HYROX</figcaption></figure>
+<figure><img loading="lazy" src="images/podium/11.webp" alt="Bodybuilder receiving a trophy on stage"><figcaption>Bodybuilding</figcaption></figure>
+<figure><img loading="lazy" src="images/member-transformation.webp" alt="Fury Fitness member transformation"><figcaption>Transformation</figcaption></figure>
+</div></div>
 <div class="section-row"><div class="sec-h"><h2>Top <span class="gold">Google reviews</span></h2>
 <p>Fury Fitness, Medavakkam &middot; 4.7 out of 5 from 142 Google reviews as of December 2026</p></div>
 <div class="review-links"><a class="btn" href="https://www.google.com/maps?cid=5124165849166299065">View on Google Maps &#8599;</a>
@@ -270,4 +270,4 @@ body.fury-site.home .hero.crest h1 span{color:inherit}
 
 <div class="visit-copy"><h2>Visit <span class="gold">Fury Fitness</span></h2><p style="color:var(--mut);margin-bottom:26px">No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai 600100</p><div class="visit-actions"><a class="btn fill" href="contact.html">Contact us</a><a class="btn" href="gallery.html">View gallery</a></div></div>
 
-</section><script src="js/anime.min.js"></script><script src="js/main.js"></script><script src="js/cloud.js"></script><script src="js/home.js"></script><script src="js/content.js"></script></body></html>
+</section><script src="js/anime.min.js"></script><script src="js/main.js"></script><script src="js/cloud.js"></script><script src="js/home.js?v=highlights3"></script><script src="js/content.js"></script></body></html>

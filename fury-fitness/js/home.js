@@ -11,22 +11,6 @@
   }
   window.open(wa(message.value.trim()),'_blank','noopener')
  }
- const track=document.querySelector('#podium-track')
- const toggle=document.querySelector('#rotate')
- let timer
- function step(back=false){
-  if(back)track.prepend(track.lastElementChild)
-  else track.append(track.firstElementChild)
- }
- function play(active){
-  clearInterval(timer)
-  timer=active?setInterval(()=>{if(!document.hidden)step()},5000):null
-  toggle.textContent=active?'Pause':'Play'
- }
- toggle.onclick=()=>play(!timer)
- document.querySelector('#prev-photo').onclick=()=>{play(false);step(true)}
- document.querySelector('#next-photo').onclick=()=>{play(false);step()}
- play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
  const grid=document.querySelector('.feedback')
  const template=grid.querySelector('article')
  document.addEventListener('fury-reviews',({detail})=>{
