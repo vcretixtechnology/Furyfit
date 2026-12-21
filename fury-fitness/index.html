@@ -189,6 +189,13 @@ body.fury-site.home .hero.crest .brand-lockup h1{
 #podium figure>img:first-child:not([data-active]),#podium figure>[data-active="true"]{opacity:1}
 #podium figcaption{left:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#podium figure>img,#podium figure>video{transition:none}}
+
+.home .band.visit-band{position:relative;isolation:isolate;overflow:hidden;background:#111;--mut:#fff}
+.home .visit-band .visit-floor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 54%;z-index:0}
+.home .visit-band .visit-copy{position:relative;z-index:1;text-shadow:0 1px 5px #000}
+.home .band.visit-band::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0006,#000c 38%,#000c 62%,#0006);pointer-events:none}
+.home .visit-band .btn:not(.fill):not(:hover){background:#080808cc}
+@media(max-width:760px){.home .band.visit-band::before{background:#000a}}
 </style><style>
 #ask-fury {display:grid;gap:12px;max-width:420px}
 #ask-fury label{font-weight:700}
@@ -288,6 +295,7 @@ body.fury-site.home .hero.crest .brand-lockup h1{
 </article>
 </div></div></section>
 <section class="band visit-band">
+<img class="visit-floor" src="media/7178.webp" alt="Fury Fitness gym floor with turf lane and strength equipment" loading="lazy" decoding="async">
 
 <div class="visit-copy"><h2>Visit <span class="gold">Fury Fitness</span></h2><p style="color:var(--mut);margin-bottom:26px">No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai 600100</p><div class="visit-actions"><a class="btn fill" href="contact.html">Contact us</a><a class="btn" href="gallery.html">View gallery</a></div></div>
 
