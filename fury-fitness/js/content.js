@@ -75,9 +75,6 @@ function getBlocks(db){
 }
 async function refresh(){
  const db=await FuryCloud.read()
- const comparisons=(db.galleryImages||[]).filter(item=>item.area==='Transformation'&&!item.video&&typeof item.photo==='string')
-  .map(item=>safePhoto(item.photo)).filter(src=>src.startsWith('https://')).slice(-2)
- if(comparisons.length)document.dispatchEvent(new CustomEvent('fury-transformations',{detail:comparisons}))
  if(db.galleryManaged) document.dispatchEvent(new CustomEvent('fury-gallery',{detail:db.galleryImages}))
  if(db.reviewsManaged) document.dispatchEvent(new CustomEvent('fury-reviews',{detail:db.googleReviews||[]}))
  const blocks=getBlocks(db)

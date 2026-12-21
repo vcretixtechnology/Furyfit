@@ -41,7 +41,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  for(const card of document.querySelectorAll('#podium figure')){
   const slides=Array.from(card.querySelectorAll('img,video'))
-  if(slides.length<2&&card.id!=='transformation-slides')continue
+  if(slides.length<2)continue
   const label=card.querySelector('figcaption').textContent
 
   let index=0,playing=!reduced.matches,visible=!window.IntersectionObserver,timer
@@ -65,21 +65,6 @@
    card.setAttribute('aria-label',(playing?'Pause ':'Play ')+label+' slideshow')
    if(run)timer=setTimeout(()=>show(1),3000)
   }
-  if(card.id==='transformation-slides')document.addEventListener('fury-transformations',async ({detail})=>{
-   const photos=detail.map((src,i)=>{
-    const img=new Image()
-    img.src=src
-    img.alt='Member before and after training, comparison '+(i+1)
-    img.style.cssText='object-fit:contain;object-position:center;background:white'
-    return img
-   })
-   try{await Promise.all(photos.map(img=>img.decode()))}catch{return}
-   slides.forEach(slide=>slide.remove())
-   slides.splice(0,slides.length,...photos)
-   card.prepend(...photos)
-   index=0
-   show()
-  })
   card.addEventListener('click',()=>{playing=!playing;show()})
   card.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){
