@@ -2,7 +2,62 @@ const FuryCloud=(()=>{
  const host='https://ykhlxlquougnxmmwlkhx.supabase.co'
  const apikey='sb_publishable_Tp-ynPEv-xUYAwFBj0VZLQ_nJVUBeNG'
  const table='/rest/v1/fury_site?id=eq.1'
- async function call(path,token,method='GET',body,headers={}){
+ let session=null,renewing=null
+ function clearSession(){
+  session=null
+  sessionStorage.removeItem('furyKey')
+  sessionStorage.removeItem('furySession')
+ }
+ function remember(data){
+  if(!data.access_token||!data.refresh_token)throw Error('Please sign in again.')
+  const next={access:data.access_token,refresh:data.refresh_token,
+   expires:Number(data.expires_at)*1000||Date.now()+Number(data.expires_in||3600)*1000}
+  sessionStorage.setItem('furySession',JSON.stringify(next))
+  sessionStorage.removeItem('furyKey')
+  session=next
+  return next.access
+ }
+ function restore(){
+  try{session=JSON.parse(sessionStorage.getItem('furySession'))}catch{session=null}
+  if(session?.access&&session.refresh)return session.access
+  clearSession()
+  return ''
+ }
+ function expired(err){
+  return err.status===401||/exp.*claim timestamp|jwt expired|token (has )?expired/i.test(err.message)
+ }
+ async function renew(){
+  if(renewing)return renewing
+  const previous=session
+  renewing=(async()=>{
+   try{
+    const data=await send('/auth/v1/token?grant_type=refresh_token',null,'POST',{refresh_token:previous.refresh})
+    if(session!==previous)throw Error('Session changed. Please retry.')
+    return remember(data)
+   }catch(err){
+    if(session===previous&&[400,401,403].includes(err.status)){
+     clearSession()
+     throw Object.assign(Error('Session expired. Please sign in again.'),{reauth:true})
+    }
+    throw err
+   }
+  })().finally(()=>{renewing=null})
+  return renewing
+ }
+ async function call(path,token,...args){
+  if(!token)return send(path,null,...args)
+  if(!session)throw Object.assign(Error('Please sign in again.'),{reauth:true})
+  if(session.expires<=Date.now()+60000)await renew()
+  const access=session.access
+  try{return await send(path,access,...args)}
+  catch(err){
+   if(!expired(err))throw err
+   if(session?.access===access)await renew()
+   if(!session)throw Object.assign(Error('Please sign in again.'),{reauth:true})
+   return send(path,session.access,...args)
+  }
+ }
+ async function send(path,token,method='GET',body,headers={}){
   const response=await fetch(host+path,{method,cache:'no-store',headers:{apikey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{}),...headers},body:body instanceof Blob?body:JSON.stringify(body)})
   const result=await response.json().catch(()=>null)
   if(!response.ok)throw Object.assign(new Error(result?.msg||result?.message||'Supabase request failed'),{status:response.status})
@@ -10,8 +65,8 @@ const FuryCloud=(()=>{
  }
  async function login(email,password){
   const data=await call('/auth/v1/token?grant_type=password',null,'POST',{email:email.trim().toLowerCase(),password})
-  await authorize(data.access_token)
-  return data.access_token
+  if(!await send('/rest/v1/rpc/fury_is_admin',data.access_token,'POST',{}))throw Error('Admin access required.')
+  return remember(data)
  }
  async function authorize(token){
   if(!token||!await call('/rest/v1/rpc/fury_is_admin',token,'POST',{}))throw Object.assign(Error('Admin access required.'),{status:401})
@@ -156,7 +211,7 @@ const FuryCloud=(()=>{
   if(!saved)throw Error('The site changed elsewhere. Refresh before editing again.')
   return {...saved.content,revision:saved.revision}
  }
- return {replaceTransformations,prepareProfiles,login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
+ return {restore,clearSession,replaceTransformations,prepareProfiles,login,read,commit,authorize,save,logout:token=>call('/auth/v1/logout?scope=local',token,'POST')}
 })()
 if(typeof module!=='undefined')module.exports=FuryCloud
 

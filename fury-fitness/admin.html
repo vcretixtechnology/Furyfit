@@ -71,22 +71,67 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:4px;margin-r
  <p role="status" id="pairStatus"></p>
 </form><div id="records"></div></main>
 <dialog id="editor"><form id="form"><div class="line"><h2 id="heading"></h2><button type="button" id="close">Close</button></div><div id="fields"></div><div class="actions"><p id="error" role="alert"></p><button class="primary" id="save">Save to website</button></div></form></dialog>
-<script src="js/cloud.js?v=pair1"></script><script>
+<script src="js/cloud.js?v=auth3"></script><script>
 const $=id=>document.getElementById(id)
-let key=sessionStorage.furyKey||''
+let key=FuryCloud.restore()
+let signingIn
+function signInAgain(){
+ if(signingIn)return signingIn
+ const dialog=document.createElement('dialog')
+ const form=$('signin').cloneNode(true)
+ form.removeAttribute('id')
+ const error=form.querySelector('[role=alert]')
+ error.removeAttribute('id')
+ error.textContent=''
+ form.querySelector('p').textContent='Session expired. Sign in to finish saving your changes.'
+ const cancel=document.createElement('button')
+ cancel.type='button'
+ cancel.textContent='Cancel'
+ cancel.onclick=()=>dialog.close()
+ form.append(cancel)
+ dialog.append(form)
+ document.body.append(dialog)
+ signingIn=new Promise((resolve,reject)=>{
+  dialog.onclose=()=>{
+   dialog.remove()
+   signingIn=null
+   if(dialog.returnValue==='signed-in')resolve()
+   else reject(Error('Changes have not been saved. Try saving again to sign in.'))
+  }
+  form.onsubmit=async event=>{
+   event.preventDefault()
+   const submit=form.querySelector('button')
+   submit.disabled=true
+   cancel.disabled=true
+   dialog.oncancel=e=>e.preventDefault()
+   try{
+    const fields=new FormData(form)
+    key=await FuryCloud.login(fields.get('email'),fields.get('password'))
+    form.reset()
+    dialog.close('signed-in')
+   }catch(err){error.textContent=err.message}
+   finally{submit.disabled=false;cancel.disabled=false;dialog.oncancel=null}
+  }
+  dialog.showModal()
+ })
+ return signingIn
+}
+async function withSession(action){
+ try{return await action()}
+ catch(err){
+  if(!err.reauth)throw err
+  await signInAgain()
+  return action()
+ }
+}
 const planText=x=>(x.details||'').replace(/^\+?\s*GST\s*[^\w]*/i,'').replace(/lowest cost per month/i,'Annual membership')
 const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',achievements:'Achievement',certifications:'Certification',galleryImages:'Gallery image',googleReviews:'Google review'}
 const sectionTitle=k=>k==='galleryImages'?'Gallery':kinds[k]+'s'
 let db,kind='trainers',index,upload=''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 async function request(body){
- try{
-  if(!body)await FuryCloud.authorize(key)
-  db=body?await FuryCloud.save(key,db,kind,body):await FuryCloud.read(key)
- }catch(err){
-  if(err.status===401){sessionStorage.removeItem('furyKey');location.reload()}
-  throw err
- }
+ if(!body)await FuryCloud.authorize(key)
+ db=body?await withSession(()=>FuryCloud.save(key,db,kind,body)):await FuryCloud.read(key)
 }
 $('pair').onsubmit=async event=>{
  event.preventDefault()
@@ -94,7 +139,8 @@ $('pair').onsubmit=async event=>{
  button.disabled=true
  $('pairStatus').textContent='Saving photos…'
  try{
-  db=await FuryCloud.replaceTransformations(key,db,Array.from($('pairFiles').files))
+  const files=Array.from($('pairFiles').files)
+  db=await withSession(()=>FuryCloud.replaceTransformations(key,db,files))
   $('pair').reset()
   $('pairStatus').textContent='Both Transformation photos saved. Refresh the homepage.'
  }catch(error){$('pairStatus').textContent=error.message}
@@ -112,7 +158,7 @@ function render(msg=''){
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
- try{db=await FuryCloud.commit(key,db);render('Trainer profiles saved to Supabase.')}
+ try{db=await withSession(()=>FuryCloud.commit(key,db));render('Trainer profiles saved to Supabase.')}
  catch(err){$('status').textContent=err.message}
  finally{e.target.disabled=false}
 }
@@ -362,7 +408,7 @@ $('signin').onsubmit=async e=>{
  button.disabled=true
  try{
  const credentials=new FormData(form)
- sessionStorage.furyKey=key=await FuryCloud.login(credentials.get('email'),credentials.get('password'))
+ key=await FuryCloud.login(credentials.get('email'),credentials.get('password'))
  form.reset()
  await enter()
  }catch(err){$('loginError').textContent=err.message}
@@ -370,7 +416,7 @@ $('signin').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{
  try{await FuryCloud.logout(key)}
- finally{sessionStorage.removeItem('furyKey');location.reload()}
+ finally{FuryCloud.clearSession();location.reload()}
 }
 if(key)enter().catch(err=>$('loginError').textContent=err.message)
 </script></html>
