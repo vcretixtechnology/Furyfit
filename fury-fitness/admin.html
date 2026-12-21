@@ -64,12 +64,7 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:4px;margin-r
 <button class="primary" style="width:100%;margin-top:15px">Sign in</button></form></main>
 <main id="dashboard" hidden><header class="top"><img src="images/logo.webp" alt=""><div><h1>Fury Fitness</h1><small>Website admin</small></div><a href="index.html" target="_blank" rel="noopener">View site ↗</a><button id="logout">Sign out</button></header>
 <div class="tabs" id="tabs"></div><div class="line"><h2 id="title"></h2><button id="add" class="primary" hidden>Add</button></div>
-<p>Changes are saved to Supabase. Refresh the website to see updates.</p><p id="status" role="status">Opening your admin session…</p><button id="syncProfiles" hidden>Sync trainer profiles to Supabase</button><form id="pair" hidden>
- <h3>Homepage Transformation slideshow</h3>
- <label>Choose two before-and-after photos<input type="file" id="pairFiles" accept="image/webp,image/jpeg,image/png" multiple required></label>
- <button class="primary" type="submit">Replace Transformation photos</button>
- <p role="status" id="pairStatus"></p>
-</form><div id="records"></div></main>
+<p>Changes are saved to Supabase. Refresh the website to see updates.</p><p id="status" role="status">Opening your admin session…</p><button id="syncProfiles" hidden>Sync trainer profiles to Supabase</button><div id="records"></div></main>
 <dialog id="editor"><form id="form"><div class="line"><h2 id="heading"></h2><button type="button" id="close">Close</button></div><div id="fields"></div><div class="actions"><p id="error" role="alert"></p><button class="primary" id="save">Save to website</button></div></form></dialog>
 <script src="js/cloud.js?v=auth3"></script><script>
 const $=id=>document.getElementById(id)
@@ -133,21 +128,7 @@ async function request(body){
  if(!body)await FuryCloud.authorize(key)
  db=body?await withSession(()=>FuryCloud.save(key,db,kind,body)):await FuryCloud.read(key)
 }
-$('pair').onsubmit=async event=>{
- event.preventDefault()
- const button=$('pair').querySelector('button')
- button.disabled=true
- $('pairStatus').textContent='Saving photos…'
- try{
-  const files=Array.from($('pairFiles').files)
-  db=await withSession(()=>FuryCloud.replaceTransformations(key,db,files))
-  $('pair').reset()
-  $('pairStatus').textContent='Both Transformation photos saved. Refresh the homepage.'
- }catch(error){$('pairStatus').textContent=error.message}
- finally{button.disabled=false}
-}
 function render(msg=''){
- $('pair').hidden=kind!=='galleryImages'
  $('tabs').innerHTML=Object.keys(kinds).map(k=>'<button data-tab="'+k+'" aria-pressed="'+(kind===k)+'">'+sectionTitle(k)+' · '+db[k].length+'</button>').join('')
  $('title').textContent=sectionTitle(kind)
  $('add').hidden=false
