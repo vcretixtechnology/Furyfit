@@ -41,15 +41,17 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  for(const card of document.querySelectorAll('#podium figure')){
   const slides=Array.from(card.querySelectorAll('img,video'))
-  if(slides.length<2)continue
+  if(slides.length<2&&card.id!=='transformation-slides')continue
   const label=card.querySelector('figcaption').textContent
-  card.tabIndex=0
-  card.setAttribute('role','button')
-  card.style.cursor='pointer'
+
   let index=0,playing=!reduced.matches,visible=!window.IntersectionObserver,timer
   function show(delta=0){
    clearTimeout(timer)
    index=(index+delta+slides.length)%slides.length
+   if(slides.length<2)return
+   card.tabIndex=0
+   card.setAttribute('role','button')
+   card.style.cursor='pointer'
    const run=playing&&visible&&!document.hidden
    slides.forEach((slide,i)=>{
     slide.dataset.active=String(i===index)
