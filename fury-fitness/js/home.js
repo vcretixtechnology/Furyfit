@@ -12,6 +12,7 @@
   window.open(wa(message.value.trim()),'_blank','noopener')
  }
  const grid=document.querySelector('.feedback')
+ const avatarColors=Array.from(grid.querySelectorAll('.reviewer span'),el=>el.style.backgroundColor)
  const template=grid.querySelector('article')
  document.addEventListener('fury-reviews',({detail})=>{
   grid.replaceChildren()
@@ -20,7 +21,9 @@
    card.className=''
    card.removeAttribute('style')
    const name=review.name.trim()
-   card.querySelector('.reviewer span').textContent=name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()
+   const avatar=card.querySelector('.reviewer span')
+   avatar.style.backgroundColor=avatarColors[grid.childElementCount % avatarColors.length]
+   avatar.textContent=name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()
    card.querySelector('strong').textContent=name
    const stars=card.querySelector('.stars')
    const score=Number(review.rating)
