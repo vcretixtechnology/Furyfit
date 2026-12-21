@@ -75,6 +75,7 @@ function getBlocks(db){
 async function refresh(){
  const db=await FuryCloud.read()
  document.dispatchEvent(new CustomEvent('fury-gallery',{detail:db.galleryImages}))
+ document.dispatchEvent(new CustomEvent('fury-reviews',{detail:db.googleReviews||[]}))
  const blocks=getBlocks(db)
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT)
  const starts=[]

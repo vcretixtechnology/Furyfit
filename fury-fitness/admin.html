@@ -70,7 +70,7 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:4px;margin-r
 const $=id=>document.getElementById(id)
 let key=sessionStorage.furyKey||''
 const planText=x=>(x.details||'').replace(/^\+?\s*GST\s*[^\w]*/i,'').replace(/lowest cost per month/i,'Annual membership')
-const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',achievements:'Achievement',certifications:'Certification',galleryImages:'Gallery image'}
+const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',achievements:'Achievement',certifications:'Certification',galleryImages:'Gallery image',googleReviews:'Google review'}
 const sectionTitle=k=>k==='galleryImages'?'Gallery':kinds[k]+'s'
 let db,kind='trainers',index,upload=''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -90,7 +90,7 @@ function render(msg=''){
  $('add').textContent='+ Add '+kinds[kind].toLowerCase()
  $('status').textContent=msg||(kind==='galleryImages'?'Manage photos uploaded here. The original website collection stays in the gallery.':'')
  $('syncProfiles').hidden=!!db.profilesManaged&&!!db.christopherAdded||kind!=='trainers'
- $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications','galleryImages'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
+ $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications','galleryImages','googleReviews'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
@@ -156,6 +156,32 @@ function openForm(i){
  if(kind==='memberships')x.details=planText(x)
  $('heading').textContent=(i<0?'Add ':'Edit ')+kinds[kind]
  $('error').textContent='';$('save').disabled=false
+ if(kind==='googleReviews'){
+  $('fields').innerHTML='<label>Paste Google review<textarea id="pasteReview" placeholder="Paste the full review or just the comment"></textarea></label>'+
+    field('name','Reviewer name',x.name,'required maxlength="120"')+
+    '<label>Star rating<select name="rating" required><option value="">Choose rating</option>'+
+    [5,4,3,2,1].map(n=>'<option value="'+n+'" '+(Number(x.rating)===n?'selected':'')+'>'+'★'.repeat(n)+'</option>').join('')+'</select></label>'+
+    '<label>Review text<textarea name="details" required></textarea></label>'+
+    field('topic','Topic',x.topic||'Gym experience','required maxlength="45"')+
+    '<p>Check the name, rating and text against Google Maps before saving. Initials and formatting are automatic.</p>'
+  const fields=$('form').elements
+  fields.details.value=x.details||''
+  $('pasteReview').oninput=e=>{
+   const lines=e.target.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+   const rating=lines.findIndex(s=>/^[★⭐]|^[1-5]\s*(?:stars?|\/5|out of 5)/i.test(s))
+   if(rating>=0){
+    const line=lines[rating]
+    fields.rating.value=String((line.match(/[★⭐]/g)||[]).length||Number(line[0]))
+    if(rating>0)fields.namedItem('name').value=lines[0]
+    lines.splice(0,rating+1)
+   }
+   fields.details.value=lines.filter(s=>! /^(?:(?:a|an|\d+) (?:day|week|month|year|hour)s? ago|new|like|share|more)$/i.test(s)).join('\n').replace(/^[“"]|[”"]$/g,'')
+  }
+  $('save').textContent='Save Google review'
+  $('editor').showModal()
+  $('editor').scrollTop=0
+  return
+ }
  let s=field('name','Name',x.name,'required maxlength="120"')
  if(kind==='services'){
   $('save').textContent='Save service'
@@ -173,7 +199,7 @@ function openForm(i){
   $('removePhoto').onclick=clearPhoto
   $('file').onchange=loadImage
   if(kind==='galleryImages'){
-   const areas=['Gym spaces','Trainer coaching','Cardio','Strength machines','Free weights','Functional equipment']
+   const areas=['Gym spaces','HYROX','Trainer coaching','Cardio','Strength machines','Free weights','Functional equipment']
    const label=document.createElement('label')
    label.textContent='Gallery category'
    const select=document.createElement('select')
