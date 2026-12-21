@@ -4,13 +4,14 @@ addr:"No 1/554, 2nd Floor, Mambakkam Main Road, Medavakkam, Vengaivasal, Chennai
 hours:["Monday: 5 AM – 10 PM","Tuesday: 5 AM – 10 PM","Wednesday: 5 AM – 10 PM","Thursday: 5 AM – 10 PM","Friday: 5 AM – 10 PM","Saturday: 5 AM – 10 PM","Sunday: 6 AM – 1 PM"],insta:"https://www.instagram.com/furyfitness.medavakkam",
 maps:"https://maps.app.goo.gl/7aUAYMtLotZAYZSPA"};
 const wa=t=>`https://wa.me/${FURY.phone}?text=${encodeURIComponent(t)}`;
-const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Contact","contact.html"]];
+const pages=[["Home","index.html"],["Memberships","memberships.html"],["Packages","packages.html"],["Trainers","trainers.html"],["About","about.html"],["Gallery","gallery.html"],["Contact","contact.html"]];
 const cur=location.pathname.split("/").pop()||"index.html";
 document.body.insertAdjacentHTML("afterbegin",`<div id="loader" aria-hidden="true"><div class="ld"><svg class="gold-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="48" pathLength="100" /></svg><img src="images/logo-full.png" alt="Fury Fitness" fetchpriority="high"></div></div>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="images/logo.webp" alt="Fury Fitness logo"><span>FURY FITNESS</span></a>
-<nav id="nav"><ul>${pages.map(p=>`<li><a href="${p[1]}" class="${p[1]==cur?"on":""}">${p[0]}</a></li>`).join("")}</ul></nav>
+<nav id="nav"><ul>${pages.map(p=>`<li><a href="${p[1]}" class="${p[1]==cur||p[1]==cur+".html"?"on":""}">${p[0]}</a></li>`).join("")}</ul></nav>
 <button type="button" class="btn fill" data-join aria-haspopup="dialog">Join now</button><button class="burger" aria-label="Menu" id="bg"><span></span><span></span></button></div></header>`);
 const footerPaths={
+  "Gallery":"M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8h1",
   "Trainers":"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2",
   "Home": "M3 10 12 3l9 7v11h-6v-8H9v8H3Z",
   "Memberships": "M2 5h20v14H2zM2 10h20M6 15h4",
