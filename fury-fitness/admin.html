@@ -70,7 +70,8 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:4px;margin-r
 const $=id=>document.getElementById(id)
 let key=sessionStorage.furyKey||''
 const planText=x=>(x.details||'').replace(/^\+?\s*GST\s*[^\w]*/i,'').replace(/lowest cost per month/i,'Annual membership')
-const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',achievements:'Achievement',certifications:'Certification'}
+const kinds={trainers:'Trainer profile',services:'Service',memberships:'Membership',packages:'Package',achievements:'Achievement',certifications:'Certification',galleryImages:'Gallery image'}
+const sectionTitle=k=>k==='galleryImages'?'Gallery':kinds[k]+'s'
 let db,kind='trainers',index,upload=''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 async function request(body){
@@ -83,13 +84,13 @@ async function request(body){
  }
 }
 function render(msg=''){
- $('tabs').innerHTML=Object.keys(kinds).map(k=>'<button data-tab="'+k+'" aria-pressed="'+(kind===k)+'">'+(kinds[k]+'s')+' · '+db[k].length+'</button>').join('')
- $('title').textContent=kinds[kind]+'s'
+ $('tabs').innerHTML=Object.keys(kinds).map(k=>'<button data-tab="'+k+'" aria-pressed="'+(kind===k)+'">'+sectionTitle(k)+' · '+db[k].length+'</button>').join('')
+ $('title').textContent=sectionTitle(kind)
  $('add').hidden=false
  $('add').textContent='+ Add '+kinds[kind].toLowerCase()
- $('status').textContent=msg
+ $('status').textContent=msg||(kind==='galleryImages'?'Manage photos uploaded here. The original website collection stays in the gallery.':'')
  $('syncProfiles').hidden=!!db.profilesManaged&&!!db.christopherAdded||kind!=='trainers'
- $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
+ $('records').innerHTML=db[kind].map((x,i)=>'<div class="record">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'<div class="copytext"><h3>'+esc(x.name)+'</h3><p>'+esc(kind==='services'?'Links to '+(x.target||'Contact us'):kind==='trainers'?[x.role,x.specialty,x.experience].filter(Boolean).join(' / '):['achievements','certifications','galleryImages'].includes(kind)?x.details:rateSummary(x))+'</p></div><button data-edit="'+i+'">Edit</button><button class="danger" data-remove="'+i+'">Remove</button></div>').join('')||'<p>No entries yet. Add your first '+kinds[kind].toLowerCase()+' above.</p>'
 }
 $('syncProfiles').onclick=async e=>{
  e.target.disabled=true
@@ -166,12 +167,24 @@ function openForm(i){
  }
  if(kind!=='memberships'&&kind!=='trainers')s+='<label>Photo<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="preview" alt="" '+(x.photo?'src="'+esc(x.photo)+'"':'hidden')+'>'
  $('save').textContent=kind==='trainers'?'Save trainer':'Save to website'
- if(['achievements','certifications'].includes(kind)){
+ if(['achievements','certifications','galleryImages'].includes(kind)){
   $('fields').innerHTML=s+'<button type="button" class="danger" id="removePhoto" '+(x.photo?'':'hidden')+'>Remove image</button><label>Description<textarea name="details">'+esc(x.details)+'</textarea></label>'
   $('preview').style.objectFit='contain'
   $('removePhoto').onclick=clearPhoto
   $('file').onchange=loadImage
-  $('save').textContent='Save to About'
+  if(kind==='galleryImages'){
+   const areas=['Gym spaces','Trainer coaching','Cardio','Strength machines','Free weights','Functional equipment']
+   const label=document.createElement('label')
+   label.textContent='Gallery category'
+   const select=document.createElement('select')
+   select.name='area'
+   for(const area of areas)select.add(new Option(area,area,false,x.area===area))
+   label.append(select)
+   $('fields').append(label)
+   $('fields').querySelector('textarea').required=true
+   $('file').required=!x.photo
+   $('save').textContent='Save to Gallery'
+  }else $('save').textContent='Save to About'
   $('editor').showModal()
   $('editor').scrollTop=0
   return
@@ -230,6 +243,7 @@ function editPhotos(x){
  draw()
 }
 function clearPhoto(){
+ if(kind==='galleryImages')$('file').required=true
  upload=''
  $('file').value=''
  $('preview').removeAttribute('src')

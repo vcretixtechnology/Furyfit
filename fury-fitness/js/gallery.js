@@ -49,10 +49,37 @@
     next.disabled = prev.disabled = visible.length === 1;
     if (!dialog.open) dialog.showModal();
   }
-  shots.forEach(card => card.onclick = event => {
+  root.addEventListener('click', event => {
+    const card = event.target.closest('.shot');
+    if (!card) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     show(visible.indexOf(card));
+  });
+  document.addEventListener('fury-gallery', ({detail}) => {
+    if (!detail?.length) return;
+    const zones = [...root.querySelectorAll('.zone')];
+    const selected = visible[current];
+    for (const item of detail) {
+      if (!item.photo?.startsWith('https://')) continue;
+      const zone = zones.find(el => el.querySelector('h2').textContent === item.area)
+        || zones.find(el => el.querySelector('h2').textContent === 'Gym spaces');
+      const card = root.querySelector('.shot[data-kind="Photos"]').cloneNode(true);
+      card.href = item.photo;
+      const img = card.querySelector('img');
+      img.removeAttribute('style');
+      img.src = item.photo;
+      card.querySelector('strong').textContent = item.name;
+      card.querySelector('.note').textContent = item.details;
+      zone.querySelector('.shots').prepend(card);
+    }
+    shots.splice(0, shots.length, ...root.querySelectorAll('.shot'));
+    filter();
+    if (dialog.open) {
+      current = visible.indexOf(selected);
+      dialog.querySelector('#position').textContent = (current + 1) + ' / ' + visible.length;
+      next.disabled = prev.disabled = visible.length === 1;
+    }
   });
   close.onclick = () => dialog.close();
   dialog.onclose = () => stage.replaceChildren();

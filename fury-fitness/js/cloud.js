@@ -54,6 +54,7 @@ const FuryCloud=(()=>{
    {name:'CFR Nutrition and Supplement Course',details:'Christopher Raj'}]
 
   delete db.gallery
+  db.galleryImages??=[]
   db.services??=db.packages.map(p=>({name:p.name,target:p.name}))
   if(!db.christopherAdded){
    const existing=db.trainers.find(t=>t.profile===christopher.profile||t.name.trim().toLowerCase()==='christopher raj')
@@ -78,7 +79,7 @@ const FuryCloud=(()=>{
  }
  async function save(token,db,kind,{item,index,upload}){
   const {revision,...content}=structuredClone(db)
-  if(!['achievements','certifications','services','trainers','memberships','packages'].includes(kind))throw Error('Unknown section')
+  if(!['galleryImages','achievements','certifications','services','trainers','memberships','packages'].includes(kind))throw Error('Unknown section')
   const rows=content[kind]
   if(index< -1||index>=rows.length||!Number.isInteger(index))throw Error('Invalid selection')
   if(kind==='packages'&&index>=0){
@@ -94,6 +95,12 @@ const FuryCloud=(()=>{
   if(item){
    if(!item.name.trim())throw Error('Enter a name or description.')
    if(kind==='trainers'&&rows.some((t,i)=>i!==index&&t.name.trim().toLowerCase()===item.name.trim().toLowerCase()))throw Error('This trainer already has a profile.')
+   if(kind==='galleryImages'){
+    item.name=item.name.trim()
+    item.details=(item.details||'').trim()
+    if(!item.details)throw Error('Enter an image description.')
+    if(!upload&&!item.photo)throw Error('Choose a gallery image.')
+   }
    async function storePhoto(upload){
     const file=new Blob([Uint8Array.from(atob(upload),c=>c.charCodeAt(0))],{type:'image/jpeg'})
     const name='fury-media/'+crypto.randomUUID()+'.jpg'
