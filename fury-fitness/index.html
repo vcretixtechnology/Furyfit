@@ -144,8 +144,16 @@
 
 /* Hero title: same font family, stays the largest */
 .fury-site .hero h1{font-family:var(--font-head)}
-.home .crest .hero-mark{--mark:min(99vw,clamp(350px,50svh,530px));width:var(--mark);height:auto;clip-path:inset(0 0 25.4%);align-self:center;translate:none;max-width:none;filter:none;margin:0 0 calc(24px - var(--mark) * .19)}
-body.fury-site.home .hero.crest h1{font-size:clamp(21px,4.7vw,66px);color:#ffda42;text-shadow:0 0 8px #ffcf3266,0 0 22px #ffb70055,0 0 40px #ffae0026}
+.home .crest .brand-lockup{
+  --mark:min(94vw,clamp(350px,50svh,530px));
+  width:var(--mark);display:flex;flex-direction:column;align-items:center;
+  margin:0 auto 24px;
+}
+.home .crest .hero-mark{
+  width:100%;height:auto;clip-path:inset(0 0 25.4%);
+  translate:none;max-width:none;filter:none;margin:0 0 calc(var(--mark) * -.174);
+}
+body.fury-site.home .hero.crest h1{font-size:calc(var(--mark) * .061);font-style:italic;font-weight:800;line-height:1.1;letter-spacing:-.025em;white-space:nowrap;margin:0;color:#ffda42;text-shadow:0 0 .22em #ffcf3266,0 0 .55em #ffb70044}
 body.fury-site.home .hero.crest h1 span{color:inherit}
 
 /* Small labels, buttons, FAQ questions, review names */
@@ -191,7 +199,7 @@ body.fury-site.home .hero.crest h1 span{color:inherit}
 
 
 </style></head><body class="fury-site home">
-<section class="hero crest"><div class="wrap"><img class="hero-mark" src="images/logo-full.png" width="900" height="678" alt="Fury Fitness" fetchpriority="high"><h1>Train. <span>Transform.</span> Thrive.</h1><p>Train at Fury Fitness in Vengaivasal, Medavakkam on Mambakkam Main Road. Start with a trial pass or choose a membership.</p>
+<section class="hero crest"><div class="wrap"><div class="brand-lockup"><img class="hero-mark" src="images/logo-full.png" width="900" height="678" alt="Fury Fitness" fetchpriority="high"><h1>Train. <span>Transform.</span> Thrive.</h1></div><p>Train at Fury Fitness in Vengaivasal, Medavakkam on Mambakkam Main Road. Start with a trial pass or choose a membership.</p>
 <div class="cta"><button type="button" class="btn fill" data-join aria-haspopup="dialog">Join now</button><a class="btn" href="packages.html">View packages</a></div>
 <div class="badges"><div><b><!--start-count-->8<!--end-count--></b><span>Specialised packages</span></div><div><b>5 AM</b><span>Opens Mon–Sat</span></div><div><b>6 AM</b><span>Opens Sunday</span></div></div></div><a class="scroll-cue" href="#programs">Explore packages <span aria-hidden="true">&#8595;</span></a></section>
 <section id="programs"><div class="wrap"><div class="section-row"><div class="sec-h rv"><h2>Our <span class="gold">packages</span></h2></div><div class="section-actions"><a class="btn fill" href="packages.html">View packages</a></div></div><div class="grid programs"><!--start-cards--><article class="card rv"><img loading="lazy" class="program-photo" src="images/wellness.jpg" alt=""><div class="in"><h3>Women's Wellness</h3><p>PCOD / PCOS, weight loss and weight gain</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Women's Wellness.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/fit-mom.jpg" alt=""><div class="in"><h3>Fit Mom</h3><p>Pre-natal and post-natal</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Fit Mom.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/active-men.jpg" alt=""><div class="in"><h3>Active Men</h3><p>Hypertension, diabetes, fatty liver and sleep disorder</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Active Men.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/member-golden.webp" alt=""><div class="in"><h3>Golden Age</h3><p>General assessment, strength and conditioning, mobility, core stability</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Golden Age.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/member-transformation.webp" alt=""><div class="in"><h3>Transformation</h3><p>100 days and 180 days</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Transformation.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/rehab.jpg" alt=""><div class="in"><h3>Sports Injury Rehabilitation</h3><p>Per session</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Sports Injury Rehabilitation.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/competition.jpg" alt=""><div class="in"><h3>Competition Preparation</h3><p>Bodybuilding, men's physique and powerlifting · 10 weeks</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in Competition Preparation.">Enquire</a></div></article><article class="card rv"><img loading="lazy" class="program-photo" src="images/general-training.jpg" alt=""><div class="in"><h3>General Training</h3><p>Coach or senior coach</p><a class="btn fill" href="#" data-wa="Hi Fury Fitness, I am interested in General Training.">Enquire</a></div></article><!--end-cards--></div></div></section>
