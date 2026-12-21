@@ -13,8 +13,16 @@
 .filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:black}
 .filters>div+div button[aria-pressed=true]{background:#ca1019;color:white;border-color:#ca1019}
 .tour #results{padding-top:16px;color:#ccc}
-.tour .zone{padding:34px 0 0;background:none}
-.tour .zone h2{font:800 clamp(30px,4vw,44px)/1.1 var(--hd);text-transform:uppercase;margin:0 0 20px;color:#fff}
+.tour .zone{padding:clamp(38px,5vw,74px) 0 0;background:none}
+.tour .zone:not([hidden]) ~ .zone:not([hidden]){margin-top:12px}
+.tour .zone h2{
+ display:flex;align-items:center;gap:clamp(12px,2vw,24px);
+ margin:0 0 clamp(20px,2.5vw,32px);padding:14px 0 14px clamp(12px,1.7vw,24px);
+ border-left:5px solid var(--red);background:linear-gradient(95deg,#34280e 0%,#17140d 40%,transparent 90%);
+ color:var(--accent);font:800 clamp(25px,4vw,46px)/1.1 var(--hd);text-transform:uppercase;text-align:left
+}
+.tour .zone h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffda5580,#ffda551a)}
+@media(max-width:600px){.tour .zone h2{font-size:clamp(22px,6.6vw,32px);gap:8px}}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
 .shot{display:block}
 .preview{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#171717;border-radius:10px}
