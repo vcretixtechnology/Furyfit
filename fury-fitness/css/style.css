@@ -988,3 +988,32 @@ body:has(.join-dialog[open]) {overflow:hidden}
   color:#fff;
   text-shadow:none;
 }
+
+/* Package previews and full catalogue */
+.fury-site .grid.programs{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.fury-site .grid.programs .card:not(.pk):has(img),
+.fury-site .grid.programs .pk:has(.program-intro){
+ grid-template-columns:38% minmax(0,1fr);
+ padding:clamp(14px,1.4vw,24px);column-gap:clamp(16px,1.6vw,28px);row-gap:12px
+}
+.fury-site .grid.programs .program-photo{align-self:center;border-radius:10px}
+.fury-site .grid.programs .card h3{font-size:clamp(30px,2.3vw,38px);line-height:1.08;overflow-wrap:anywhere}
+.fury-site .grid.programs .card:not(.pk) p,
+.fury-site .grid.programs .pk li,
+.fury-site .grid.programs .option-line span{font-size:clamp(17px,1.25vw,20px);line-height:1.5}
+.fury-site .grid.programs .pk .tg{font-size:14px}
+.fury-site .grid.programs .card .btn{font-size:15px;min-height:46px;padding:12px 18px}
+@media(max-width:1060px){
+ .fury-site .grid.programs{grid-template-columns:1fr;max-width:780px;margin-inline:auto}
+ .fury-site .grid.programs .card:not(.pk):has(img),
+ .fury-site .grid.programs .pk:has(.program-intro){grid-template-columns:min(38%,240px) minmax(0,1fr)}
+}
+@media(max-width:540px){
+ .fury-site .grid.programs .card:not(.pk):has(img),
+ .fury-site .grid.programs .pk:has(.program-intro){grid-template-columns:1fr;grid-template-rows:auto;gap:16px}
+ .fury-site .grid.programs .pk:has(.program-intro)>:not(.program-intro),
+ .fury-site .grid.programs .pk .program-intro>div,
+ .fury-site .grid.programs .pk .program-intro img{grid-column:1;grid-row:auto}
+ .fury-site .grid.programs .program-photo{width:100%;height:clamp(240px,76vw,350px);object-position:center 25%}
+ .fury-site .grid.programs .card h3{font-size:clamp(26px,7.5vw,32px)}
+}
